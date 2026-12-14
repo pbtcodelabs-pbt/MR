@@ -12,10 +12,11 @@
     <div class="rxselall"><label class="ck"><input type="checkbox" id="rxAll" checked onchange="rxToggleAll(this.checked)"><span></span></label> Select all <span class="hint" id="rxSelInfo"></span></div>
     <div id="rxList"></div>
     <div class="rxbar">
-      <button class="btn wa" onclick="rxWhatsApp()">💬 WhatsApp</button>
-      <button class="btn share" onclick="rxShare()">📤 Share</button>
-      <button class="btn poster" onclick="rxPoster()">🖼️ Poster</button>
-      <button class="btn order" onclick="rxOrder()">🛒 Order</button>
+      <button class="btn slip" onclick="rxSlip()"><i>📄</i><span>Page</span></button>
+      <button class="btn wa" onclick="rxWhatsApp()"><i>💬</i><span>WhatsApp</span></button>
+      <button class="btn poster" onclick="rxPoster()"><i>🖼️</i><span>Poster</span></button>
+      <button class="btn share" onclick="rxShare()"><i>📤</i><span>Share</span></button>
+      <button class="btn order" onclick="rxOrder()"><i>🛒</i><span>Order</span></button>
     </div>
     <div class="row">
       <button class="btn edit" onclick="openRxForm(curRxId)">✏️ Edit</button>
@@ -319,7 +320,7 @@
     rxSel = new Set(ms.map(m => m.id)); rxQty = {}; rxPName = r.who || ''; rxDays = 0; rxMedDays = {};
     const tot = rxTotal(ms);
     $('rxHead').innerHTML = `
-      <h2>📋 ${esc(rxTitle(r))}</h2>
+      <div class="rxh1">${r.photo ? `<div class="rxpic" data-photo="${esc(r.photo)}" onclick="rxPicOpen(this)">⏳</div>` : ''}<h2>📋 ${esc(rxTitle(r))}</h2></div>
       <div class="rxinfo">
         ${r.who ? `<span class="who" dir="auto">👤 ${esc(r.who)}</span>` : ''}
         ${r.date ? `<span class="date num">📅 ${fmtDate(r.date)}</span>` : ''}
@@ -329,24 +330,24 @@
       </div>
       ${r.note ? `<div class="note" dir="auto">📝 ${esc(r.note)}</div>` : ''}
       <div class="rxord">
-        <input id="rxPN" dir="auto" placeholder="Patient name (this order only)" value="${esc(r.who || '')}" oninput="rxPNameSet(this.value)">
+        <div class="rxpnrow"><span>👤</span><input id="rxPN" dir="auto" placeholder="Patient name" value="${esc(r.who || '')}" oninput="rxPNameSet(this.value)"></div>
+        <div class="rxdl">⏳ Days</div>
         <div class="rxchips">${[1, 2, 3, 5, 7, 10, 14, 15, 30].map(n => `<button type="button" data-d="${n}" onclick="rxSetDays(${n})">${n}</button>`).join('')}<input id="rxDInp" type="number" min="1" inputmode="numeric" placeholder="Days" oninput="rxSetDays(+this.value||0,1)"></div>
-      </div>
-      ${r.photo ? `<div class="rxpic" data-photo="${esc(r.photo)}" onclick="rxPicOpen(this)">⏳</div>` : ''}`;
+      </div>`;
     const rxpic = $('rxHead').querySelector('.rxpic');
     if (rxpic) Photos.url(rxpic.dataset.photo).then(u => { rxpic.innerHTML = u ? `<img src="${u}" alt="">` : '☁️'; }).catch(() => {});
     $('rxList').innerHTML = ms.length ? ms.map(m => `
       <div class="rxrow on" data-id="${m.id}">
         <label class="ck"><input type="checkbox" checked onchange="rxPick('${m.id}', this.checked)"><span></span></label>
-        <div class="rxph ${m.photo ? 'has' : ''}" data-photo="${m.photo || ''}" onclick="cardPhoto('${m.id}')">${m.photo ? '⏳' : '📷'}</div>
-        <div class="rxd">
-          <div class="rxr1"><b class="${isLatin(m.name) ? 'en' : ''}" dir="auto">${esc(m.name)}</b>${m.price !== '' && m.price != null ? `<span class="price num">${fmtPrice(m.price)}</span>` : ''}</div>
-          ${(m.potency || m.form) ? `<div class="pot"><span dir="ltr">${esc(m.potency || '')}</span>${m.form ? ` <b>${esc(window.formEn(m.form))}</b>` : ''}</div>` : ''}
-          ${m.company ? `<div class="company">🏭 <span dir="auto">${esc(m.company)}</span></div>` : ''}
-          ${m.uses ? `<div class="uses" dir="auto"><b>Uses:</b> ${esc(m.uses)}</div>` : ''}
-          ${m.note ? `<div class="howto" dir="auto">💊 <b>Directions:</b> ${esc(m.note)}</div>` : ''}
-          <div class="qty">Qty <button onclick="rxQ('${m.id}',-1)">−</button><span class="num" id="q_${m.id}">1</span><button onclick="rxQ('${m.id}',1)">+</button><span class="qu" id="qu_${m.id}"></span></div>
-          <div class="qty rxmd">Days <input type="number" min="0" inputmode="numeric" id="md_${m.id}" onchange="rxMedDay('${m.id}',this.value)"></div>
+        <div class="rxph ${m.photo ? 'has' : ''}" data-photo="${m.photo || ''}" onclick="cardPhoto('${m.id}')">${m.photo ? '⏳' : '💊'}</div>
+        <div class="rxd" onclick="rxMedDayAsk('${m.id}')">
+          <b class="${isLatin(m.name) ? 'en' : ''}" dir="auto">${esc(m.name)}</b>
+          <div class="rxsub" dir="ltr">${doseTxt(m.note) ? `<em>${esc(doseTxt(m.note))}</em> ` : ''}${esc([m.potency, window.formEn(m.form)].filter(Boolean).join(' · '))}<span class="rxdet" id="qd_${m.id}"></span></div>
+        </div>
+        <div class="rxq">
+          <button onclick="rxQ('${m.id}',-1)">−</button>
+          <div class="rxcir"><b class="num" id="q_${m.id}">1</b><small id="qu_${m.id}"></small></div>
+          <button onclick="rxQ('${m.id}',1)">+</button>
         </div>
       </div>`).join('') : '<div class="empty">No medicines in this prescription yet — use «Edit» to add medicines</div>';
     $('rxAll').checked = true;
@@ -397,11 +398,10 @@
   function rxRefresh() {
     const r = rxs.find(x => x.id === curRxId); if (!r) return;
     rxMeds(r).forEach(m => {
-      const i = qtyInfo(m), a = $('q_' + m.id), b = $('qu_' + m.id), c = $('md_' + m.id);
+      const i = qtyInfo(m), a = $('q_' + m.id), b = $('qu_' + m.id), c = $('qd_' + m.id);
       if (a) a.textContent = i.q;
-      if (b) b.textContent = i.unit + (i.detail ? ' · ' + i.detail : '');
-      if (c && document.activeElement !== c) c.value = rxMedDays[m.id] || '';
-      if (c) c.placeholder = rxDays || '';
+      if (b) b.textContent = i.unit;
+      if (c) c.textContent = rxMedDays[m.id] ? ` · ${rxMedDays[m.id]} days` : '';
     });
     document.querySelectorAll('.rxchips button').forEach(b => b.classList.toggle('on', +b.dataset.d === rxDays));
   }
@@ -412,6 +412,13 @@
     rxRefresh();
   };
   window.rxMedDay = (id, v) => { v = parseInt(v, 10); if (v > 0) rxMedDays[id] = v; else delete rxMedDays[id]; delete rxQty[id]; rxRefresh(); };
+  // MS#037: ایک دوائی کے الگ دن — نام دبانے پر
+  window.rxMedDayAsk = id => {
+    const m = medById(id); if (!m) return;
+    const v = prompt(`${m.name} — days for this medicine only (empty = same as all)`, rxMedDays[id] || '');
+    if (v === null) return;
+    rxMedDay(id, v);
+  };
   window.rxQ = (id, d) => {
     const m = medById(id); if (!m) return;
     rxQty[id] = Math.max(1, qtyInfo(m).q + d);
@@ -456,108 +463,108 @@
     return text + '…';
   }
   // Poster image (English, Arial, left to right). ord = true -> shows days and counts
+  // MS#037 (مالک کا حکم): پوسٹر چھوٹا — اوپر مریض کا نام + کتنے دن، نیچے ہر دوائی ایک لائن: تصویر، اصل نام، گول دائرے میں گنتی
   async function buildPoster(ms, r, ord) {
     const isRx = !!(r && r.id);
     r = r || {};
-    try { await document.fonts.load('44px NooriKasheeda'); } catch (e) {}
-    const W = 1080, PAD = 40, HEAD = 330, ROW = 570, FOOT = 170;
+    const W = 1080, PAD = 36, HEAD = 250, ROW = 196, FOOT = 120;
     const c = document.createElement('canvas');
     c.width = W; c.height = HEAD + ms.length * ROW + FOOT;
     const g = c.getContext('2d');
     const A = 'Arial, Helvetica, "Noori", sans-serif', af = (px, b) => `${b ? 'bold ' : ''}${px}px ${A}`;
-    const hasAr = s => /[\u0600-\u06FF]/.test(s);
-    const U = 'Noori, "Jameel Noori Nastaleeq", serif';
-    let bg = g.createLinearGradient(0, 0, W, c.height);
-    bg.addColorStop(0, '#e6f4f2'); bg.addColorStop(1, '#f4f7fa');
-    g.fillStyle = bg; g.fillRect(0, 0, W, c.height);
-    let hg = g.createLinearGradient(0, 0, W, HEAD);
-    hg.addColorStop(0, '#0f766e'); hg.addColorStop(1, '#0d9488');
-    g.fillStyle = hg; rr(g, 0, 0, W, HEAD - 20, [0, 0, 50, 50]); g.fill();
-    g.direction = 'ltr'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillStyle = '#fff'; g.font = af(76, true);
-    g.fillText(isRx ? 'PRESCRIPTION' : 'MEDICINES', PAD, 80);
-    if (ord && rxDays) {
-      const t = `${rxDays} ${rxDays === 1 ? 'DAY' : 'DAYS'}`; g.font = af(64, true);
-      const bw = g.measureText(t).width + 70;
-      g.fillStyle = '#fbbf24'; rr(g, W - PAD - bw, 38, bw, 90, 45); g.fill();
-      g.fillStyle = '#78350f'; g.textAlign = 'center'; g.fillText(t, W - PAD - bw / 2, 84); g.textAlign = 'left';
-    }
-    g.fillStyle = '#fff';
+    const hasAr = s => /[؀-ۿ]/.test(s);
     const drawMix = (txt, x, y, max, font) => {
       g.font = font; txt = String(txt || '');
-      if (hasAr(txt)) { g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(fit(g, txt, max), x + max, y); g.direction = 'ltr'; g.textAlign = 'left'; }
+      if (hasAr(txt)) { g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(fit(g, txt, max), x + max, y); }
       else { g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(fit(g, txt, max), x, y); }
+      g.direction = 'ltr'; g.textAlign = 'left';
     };
-    if (r.who) drawMix(`Patient: ${r.who}`, PAD, 190, W - 2 * PAD, af(46, true));
-    const line2 = [r.doctor ? `Dr ${r.doctor}` : '', r.date ? fmtDate(r.date) : '', r.clinic || '', `${ms.length} ${ms.length === 1 ? 'medicine' : 'medicines'}`].filter(Boolean).join('   •   ');
-    drawMix(line2, PAD, 258, W - 2 * PAD, af(38));
-    const wrapLines = (txt, max, maxLines, font) => {
-      g.font = font;
-      const words = String(txt || '').split(/\s+/).filter(Boolean), out = []; let cur = '';
-      for (const w of words) {
-        const t = cur ? cur + ' ' + w : w;
-        if (g.measureText(t).width <= max || !cur) cur = t; else { out.push(cur); cur = w; }
-      }
-      if (cur) out.push(cur);
-      if (out.length > maxLines) { out.length = maxLines; out[maxLines - 1] = fit(g, out[maxLines - 1] + ' …', max); }
-      return out.map(x => fit(g, x, max));
-    };
+    g.fillStyle = '#f1f8f7'; g.fillRect(0, 0, W, c.height);
+    const hg = g.createLinearGradient(0, 0, W, HEAD);
+    hg.addColorStop(0, '#0f766e'); hg.addColorStop(1, '#0d9488');
+    g.fillStyle = hg; rr(g, 0, 0, W, HEAD - 22, [0, 0, 40, 40]); g.fill();
+    g.textBaseline = 'middle';
+    const days = ord ? rxDays : 0;
+    let bw = 0;
+    if (days) {
+      g.font = af(78, true); const t = String(days);
+      bw = Math.max(200, g.measureText(t).width + 80);
+      g.fillStyle = '#fbbf24'; rr(g, W - PAD - bw, 30, bw, 168, 30); g.fill();
+      g.fillStyle = '#78350f'; g.textAlign = 'center'; g.fillText(t, W - PAD - bw / 2, 92);
+      g.font = af(36, true); g.fillText(days === 1 ? 'DAY' : 'DAYS', W - PAD - bw / 2, 160); g.textAlign = 'left';
+    }
+    const hw = W - 2 * PAD - (bw ? bw + 24 : 0);
+    g.fillStyle = '#ccfbf1'; drawMix(isRx ? 'PRESCRIPTION' : 'MEDICINES', PAD, 56, hw, af(34, true));
+    g.fillStyle = '#fff'; drawMix(r.who || 'Patient', PAD, 118, hw, af(64, true));
+    // ہر حصہ الگ، بائیں سے دائیں — اردو ڈاکٹر کا نام باقی سطر کو الٹا نہ کرے
+    const parts2 = [r.doctor ? `Dr ${r.doctor}` : '', r.date ? fmtDate(r.date) : '', `${ms.length} ${ms.length === 1 ? 'medicine' : 'medicines'}`].filter(Boolean);
+    g.fillStyle = '#e0f2f1'; g.font = af(32); g.textAlign = 'left';
+    let lx = PAD;
+    parts2.forEach((t, n) => {
+      if (n) { g.direction = 'ltr'; g.fillText('  •  ', lx, 182); lx += g.measureText('  •  ').width; }
+      const room = PAD + hw - lx; if (room < 40) return;
+      t = fit(g, t, room);
+      if (hasAr(t)) { g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(t, lx + g.measureText(t).width, 182); g.textAlign = 'left'; }
+      else { g.direction = 'ltr'; g.fillText(t, lx, 182); }
+      lx += g.measureText(t).width;
+    });
+    g.direction = 'ltr';
     let y = HEAD;
-    for (const m of ms) {
-      g.save();
-      g.shadowColor = 'rgba(15,70,64,.2)'; g.shadowBlur = 22; g.shadowOffsetY = 8;
-      g.fillStyle = '#fff'; rr(g, PAD, y + 8, W - 2 * PAD, ROW - 26, 36); g.fill();
-      g.restore();
-      g.fillStyle = '#0f766e'; rr(g, PAD, y + 8, 14, ROW - 26, [36, 0, 0, 36]); g.fill();
-      const ps = 330, px = PAD + 34, py = y + 8 + 24;
-      g.fillStyle = '#f1f5f9'; rr(g, px, py, ps, ps, 26); g.fill();
+    for (let k = 0; k < ms.length; k++) {
+      const m = ms[k];
+      g.save(); g.shadowColor = 'rgba(15,70,64,.16)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
+      g.fillStyle = '#fff'; rr(g, PAD, y + 6, W - 2 * PAD, ROW - 16, 28); g.fill(); g.restore();
+      const ps = 150, px = PAD + 18, py = y + 6 + (ROW - 16 - ps) / 2;
+      g.fillStyle = '#f1f5f9'; rr(g, px, py, ps, ps, 20); g.fill();
       let img = null;
       if (m.photo) { try { const u = await Photos.url(m.photo); if (u) img = await loadImg(u); } catch (e) {} }
       if (img) {
-        g.save(); rr(g, px, py, ps, ps, 26); g.clip();
-        g.fillStyle = '#fff'; g.fillRect(px, py, ps, ps);
+        g.save(); rr(g, px, py, ps, ps, 20); g.clip(); g.fillStyle = '#fff'; g.fillRect(px, py, ps, ps);
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-        const k = Math.min(ps / img.width, ps / img.height), iw = img.width * k, ih = img.height * k;
+        const kk = Math.max(ps / img.width, ps / img.height), iw = img.width * kk, ih = img.height * kk;
         g.drawImage(img, px + (ps - iw) / 2, py + (ps - ih) / 2, iw, ih); g.restore();
-        g.strokeStyle = '#cfe5e1'; g.lineWidth = 3; rr(g, px, py, ps, ps, 26); g.stroke();
-      } else { g.fillStyle = '#94a3b8'; g.font = '150px sans-serif'; g.textAlign = 'center'; g.direction = 'ltr'; g.fillText('💊', px + ps / 2, py + ps / 2); g.textAlign = 'left'; }
-      const tx = px + ps + 30, tw = W - PAD - 30 - tx;
-      g.direction = 'ltr'; g.textAlign = 'left';
-      g.fillStyle = '#0f766e';
-      let ly = py + 40;
-      for (const ln of wrapLines(m.name, tw, 2, af(60, true))) { drawMix(ln, tx, ly, tw, af(60, true)); ly += 70; }
-      const f = window.formEn(m.form), pf = [m.potency, f].filter(Boolean).join('  •  ');
-      if (pf) { g.fillStyle = '#b45309'; drawMix(pf, tx, ly, tw, af(46, true)); ly += 62; }
-      if (m.company) { g.fillStyle = '#334155'; drawMix('🏭 ' + m.company, tx, ly, tw, af(42, true)); ly += 58; }
-      if (ord) {
-        const q = qtyInfo(m);
-        g.fillStyle = '#0f766e'; drawMix(`${q.q} ${q.unit}`, tx, ly + 14, tw, af(76, true)); ly += 84;
-        if (q.detail) { g.fillStyle = '#475569'; drawMix(`(${q.detail})`, tx, ly, tw, af(42, true)); ly += 56; }
-      }
-      // uses / how to use: under the photo, full width
-      let by = py + ps + 40;
-      g.fillStyle = '#0f172a';
-      if (m.uses) for (const ln of wrapLines('Uses: ' + m.uses, W - 2 * PAD - 80, 1, af(38))) { drawMix(ln, px, by, W - 2 * PAD - 80, af(38)); by += 52; }
-      if (m.note) { g.fillStyle = '#4b5d7a'; for (const ln of wrapLines('💊 ' + m.note, W - 2 * PAD - 80, 1, af(36))) { drawMix(ln, px, by, W - 2 * PAD - 80, af(36)); by += 50; } }
-      if (m.price !== '' && m.price != null) {
-        g.font = af(40, true); const pt = fmtPrice(m.price), pw = g.measureText(pt).width + 40;
-        const bx = W - PAD - 30 - pw, byy = y + ROW - 26 - 14 - 62;
-        g.fillStyle = '#d9f3ef'; rr(g, bx, byy, pw, 62, 31); g.fill();
-        g.fillStyle = '#0f766e'; g.textAlign = 'center'; g.direction = 'ltr'; g.fillText(pt, bx + pw / 2, byy + 33);
-        g.textAlign = 'left';
+      } else { g.font = '80px sans-serif'; g.textAlign = 'center'; g.fillText('💊', px + ps / 2, py + ps / 2 + 4); g.textAlign = 'left'; }
+      const cr = 74, cx = W - PAD - 22 - cr, cy = y + 6 + (ROW - 16) / 2;
+      const tx = px + ps + 26, tw = cx - cr - 20 - tx;
+      g.fillStyle = '#0f172a'; drawMix(`${k + 1}. ${m.name}`, tx, cy - 30, tw, af(54, true));
+      const q = ord ? qtyInfo(m) : null;
+      const sub = [m.potency, window.formEn(m.form), doseTxt(m.note), q && rxMedDays[m.id] ? rxMedDays[m.id] + ' days' : ''].filter(Boolean).join('  •  ');
+      g.fillStyle = '#64748b'; drawMix(sub, tx, cy + 34, tw, af(34, true));
+      if (q) {
+        g.fillStyle = '#f0fdfa'; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
+        g.lineWidth = 7; g.strokeStyle = '#0f766e'; g.stroke();
+        g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.font = af(q.q > 99 ? 50 : 62, true); g.fillText(String(q.q), cx, cy - 12);
+        g.fillStyle = '#0f766e'; g.font = af(24, true); g.fillText(fit(g, q.unit, cr * 1.6), cx, cy + 36); g.textAlign = 'left';
       }
       y += ROW;
     }
     const tot = rxTotal(ms);
-    g.fillStyle = '#0f766e'; g.direction = 'ltr'; g.textAlign = 'left'; g.font = af(46, true);
-    if (tot) g.fillText(`Total: ${fmtPrice(tot)}`, PAD, y + 50);
-    g.textAlign = 'right'; g.direction = 'rtl'; g.font = `44px NooriKasheeda, ${U}`;
-    g.fillText('💊 Medicine Record', W - PAD, y + 120);
-    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .95));
+    g.fillStyle = '#0f766e'; g.font = af(40, true); g.textAlign = 'left';
+    if (tot) g.fillText(`Total: ${fmtPrice(tot)}`, PAD, y + 40);
+    g.textAlign = 'right'; g.font = af(32, true); g.fillText('💊 Medicine Record', W - PAD, y + 80); g.textAlign = 'left';
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .93));
     const base = (r.who || ms[0]?.name || 'rx').replace(/[^\w؀-ۿ]+/g, '-').slice(0, 30);
     const name = `${isRx ? 'nuskha' : 'dawai'}-${base}-${r.date || today()}.jpg`;
     return { blob, name, file: new File([blob], name, { type: 'image/jpeg' }) };
   }
+  // MS#037: بلیک اینڈ وائٹ ایک صفحہ — میڈیکل سٹور کو دکھانے / پرنٹ کے لیے
+  window.rxSlip = () => {
+    const s = selected(); if (!s) return;
+    let el = $('rxSlip');
+    if (!el) { el = document.createElement('div'); el.id = 'rxSlip'; document.body.appendChild(el); }
+    const r = s.r, sub = [r.doctor ? `Dr <bdi>${esc(r.doctor)}</bdi>` : '', r.date ? esc(fmtDate(r.date)) : ''].filter(Boolean).join('  •  ');
+    el.innerHTML = `<div class="slp">
+      <div class="top"><div class="pt"><small>PRESCRIPTION</small><b dir="auto">${esc(r.who || 'Patient')}</b>${sub ? `<span dir="ltr">${sub}</span>` : ''}</div>
+        ${rxDays ? `<div class="dy"><b>${rxDays}</b><small>${rxDays === 1 ? 'DAY' : 'DAYS'}</small></div>` : ''}</div>
+      ${s.ms.map((m, k) => { const q = qtyInfo(m); return `<div class="ln"><span class="n">${k + 1}</span>
+        <div class="ph" data-photo="${m.photo || ''}">💊</div>
+        <div class="t"><b dir="auto">${esc(m.name)}</b><span>${esc([m.potency, window.formEn(m.form), doseTxt(m.note), rxMedDays[m.id] ? rxMedDays[m.id] + ' days' : ''].filter(Boolean).join(' · '))}</span></div>
+        <div class="c"><b>${q.q}</b><small>${esc(q.unit)}</small></div></div>`; }).join('')}
+      <div class="ft">💊 Medicine Record</div></div>
+      <div class="slpbar"><button onclick="$('rxSlip').hidden=true">← Back</button><button class="pri" onclick="window.print()">🖨️ Print</button></div>`;
+    el.hidden = false; el.scrollTop = 0;
+    for (const p of el.querySelectorAll('.ph[data-photo]')) if (p.dataset.photo) Photos.url(p.dataset.photo).then(u => { if (u) p.innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});
+  };
   // تصویر کے ساتھ لکھا ہوا پیغام: نام، طاقت، قسم، کمپنی
   function captionFor(ms, r, ord) {
     r = r || {};
