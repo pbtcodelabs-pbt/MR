@@ -1040,6 +1040,65 @@ body.home .bnav{display:none}
   .rxcard::before, .reccard::before { right: auto !important; left: 0 !important; border-radius: 18px 0 0 18px !important; }
   .card { border-right: 1px solid var(--t-edge) !important; border-left: 0 !important; padding-right: 10px !important; padding-left: 22px !important; }
   .card::before { right: auto !important; left: 0 !important; border-radius: 18px 0 0 18px !important; }
+  /* MS#037 (مالک کا حکم): کھلا نسخہ چھوٹا — ہر دوائی ایک لائن، گنتی گول دائرے میں؛ 7-8 دوائیاں بغیر اسکرول */
+  #rxBox .sheet { padding-top: 10px; }
+  .rxh1 { display: flex; align-items: center; gap: 8px; }
+  .rxh1 h2 { margin: 0 !important; font-size: 19px !important; line-height: 1.3; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rxh1 .rxpic { flex: none; width: 46px; height: 46px; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .rxh1 .rxpic img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+  #rxBox .rxinfo { margin: 4px 0 0; gap: 4px; font-size: 13px; }
+  #rxBox .rxinfo > span { padding: 1px 8px; }
+  #rxBox .note { font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #rxBox .rxord { margin: 6px 0 0; gap: 4px; }
+  .rxpnrow { display: flex; align-items: center; gap: 6px; border: 1.5px solid #99d5cf; border-radius: 10px; padding: 0 8px; background: #fff; }
+  .rxpnrow input { flex: 1; min-width: 0; border: 0 !important; box-shadow: none !important; padding: 7px 0 !important; margin: 0 !important; font: bold 16px Arial, sans-serif !important; background: transparent !important; }
+  .rxdl { font: bold 12px Arial, sans-serif; color: #0f766e; }
+  #rxBox .rxchips { gap: 3px; flex-wrap: nowrap; }
+  #rxBox .rxchips button { flex: 1 1 0; min-width: 0; padding: 4px 0; font-size: 12px; }
+  #rxBox .rxchips input { flex: 1.6 1 0; min-width: 0; width: auto; padding: 4px 5px; font-size: 12px; }
+  #rxBox .rxselall { margin: 6px 0 2px; font-size: 14px; }
+  #rxBox .rxrow { align-items: center; gap: 8px; padding: 5px 8px; margin-top: 5px; border-radius: 14px; line-height: 1.25; }
+  #rxBox .rxrow .ck span { width: 24px; height: 24px; border-radius: 7px; }
+  #rxBox .rxph { width: 46px; height: 46px; border-radius: 10px; font-size: 20px; }
+  #rxBox .rxd { cursor: pointer; }
+  #rxBox .rxd b { display: block; font-size: 16px; color: #0f766e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rxsub { font: 12px Arial, sans-serif; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .rxsub em { font-style: normal; font-weight: bold; color: #6d28d9; background: #f3e8ff; border-radius: 6px; padding: 0 4px; }
+  .rxdet { color: #b45309; font-weight: bold; }
+  .rxq { flex: none; display: flex; align-items: center; gap: 3px; }
+  .rxq button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #e2e8f0; color: #0f172a; font: bold 15px system-ui; padding: 0; cursor: pointer; }
+  .rxcir { width: 50px; height: 50px; border-radius: 50%; border: 2.5px solid #0f766e; background: #f0fdfa; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .rxcir b { font: bold 19px Arial, sans-serif; color: #0f172a; }
+  .rxcir small { font: bold 8px Arial, sans-serif; color: #0f766e; margin-top: 1px; max-width: 46px; overflow: hidden; }
+  #rxBox .rxbar { flex-wrap: nowrap; gap: 5px; margin-top: 10px; }
+  #rxBox .rxbar .btn { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 14px; font-size: 12px; line-height: 1.2; }
+  #rxBox .rxbar .btn i { font-style: normal; font-size: 19px; }
+  .btn.slip { background: linear-gradient(180deg, #fff, #d4d4d8); color: #111; --edge: #52525b; }
+  /* MS#037: بلیک اینڈ وائٹ ایک صفحہ (میڈیکل سٹور کو دکھانے / پرنٹ کے لیے) */
+  #rxSlip { position: fixed; inset: 0; z-index: 40; background: #fff; color: #000; overflow-y: auto; font-family: Arial, Helvetica, sans-serif; direction: ltr; }
+  #rxSlip[hidden] { display: none; }
+  .slp { max-width: 640px; margin: 0 auto; padding: 12px 14px 80px; }
+  .slp .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 3px solid #000; padding-bottom: 8px; }
+  .slp .pt { min-width: 0; }
+  .slp .pt small { display: block; font-size: 12px; letter-spacing: 1px; }
+  .slp .pt b { display: block; font-size: 24px; line-height: 1.25; word-break: break-word; }
+  .slp .pt span { display: block; font-size: 12px; color: #333; margin-top: 2px; }
+  .slp .dy { flex: none; border: 3px solid #000; border-radius: 14px; padding: 4px 12px; text-align: center; line-height: 1.05; }
+  .slp .dy b { display: block; font-size: 30px; } .slp .dy small { font-size: 12px; font-weight: bold; }
+  .slp .ln { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #999; }
+  .slp .ln .n { flex: none; width: 20px; font-weight: bold; font-size: 15px; }
+  .slp .ln .ph { flex: none; width: 46px; height: 46px; border: 1px solid #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 20px; filter: grayscale(1); }
+  .slp .ln .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .slp .ln .t { flex: 1; min-width: 0; }
+  .slp .ln .t b { display: block; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slp .ln .t span { display: block; font-size: 12px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slp .ln .c { flex: none; width: 60px; height: 60px; border: 3px solid #000; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .slp .ln .c b { font-size: 24px; } .slp .ln .c small { font-size: 10px; font-weight: bold; margin-top: 1px; }
+  .slp .ft { margin-top: 8px; font-size: 12px; color: #333; text-align: right; }
+  .slpbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid #ccc; }
+  .slpbar button { flex: 1; padding: 11px 4px; border: 2px solid #000; border-radius: 12px; background: #fff; color: #000; font: bold 15px Arial, sans-serif; cursor: pointer; }
+  .slpbar button.pri { background: #000; color: #fff; }
+  @media print { body > *:not(#rxSlip) { display: none !important; } #rxSlip { position: static; overflow: visible; } .slpbar { display: none; } .slp { padding-bottom: 0; } }
 </style>
 </head>
 <body class="home">
@@ -1090,7 +1149,7 @@ body.home .bnav{display:none}
       <button class="menu-btn" onclick="openBox('menuBox')" aria-label="Menu">☰</button>
     </div>
   </div>
-  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MS#036</span></div>
+  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MS#037</span></div>
   <div class="search">
     <span>🔍</span>
     <input id="q" type="search" dir="auto" placeholder="Type medicine, strength, name, disease or date…" autocomplete="off" oninput="render()">
@@ -1244,7 +1303,7 @@ body.home .bnav{display:none}
     <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this)">
     <input type="file" id="recvFile" accept=".json,application/json" style="display:none" onchange="receiveFile(this)">
     <button id="btnDriveOff" hidden>🔌 Disconnect from Drive</button>
-    <p class="hint" style="text-align:center">Version <span class="num">MS#036</span> — data is stored on this phone only, make a backup from time to time</p>
+    <p class="hint" style="text-align:center">Version <span class="num">MS#037</span> — data is stored on this phone only, make a backup from time to time</p>
   </div>
 </div>
 
@@ -1261,8 +1320,8 @@ body.home .bnav{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = 'MS#036';
-const UPDATE_NOTE = 'New prescription design: medicines are read from the prescription photo and each one is checked online';
+const APP_VERSION = 'MS#037';
+const UPDATE_NOTE = 'Prescription is now compact: one line per medicine with the count in a circle, a new black & white one-page view (Page) to show at the medical store, and a matching compact poster';
 const KEY = 'medicineShelf.v1';
 const KEY_BAK = 'medicineShelf.v1.bak';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -2272,9 +2331,9 @@ function updOk() {
 })();
 $('hq') && renderHome();
 </script>
-<script src="rx.js?v=030"></script>
+<script src="rx.js?v=037"></script>
 <script src="meddb.js"></script>
 <script src="drive.js"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MS#036" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MS#037" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
 </body>
 </html>
