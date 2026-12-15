@@ -468,10 +468,14 @@
     r = r || {};
     const P = posterPal();   /* MR#003: پوسٹر اسٹوڈیو کے رنگ / فونٹ (تصویر پر کوئی اثر نہیں) */
     await posterFonts(P);
-    const W = 1080, PAD = 36, HEAD = 250, ROW = 196, FOOT = 120;
+    const PAD = 36, HEAD = 250, ROW = 196, FOOT = 120, n = ms.length;
+    /* MR#004 (مالک کا حکم): پوسٹر ہمیشہ کم از کم موبائل کی پوری اسکرین 9:16 (1080×1920) — کم دوائیاں ہوں تو سب کچھ بڑا (حد 1.6 گنا) اور باقی جگہ برابر بانٹ کر */
+    const H0 = HEAD + n * ROW + FOOT, TH = 1920, kz = H0 < TH ? Math.min(TH / H0, 1.3) : 1;
+    const W = Math.round(1080 / kz), LH = Math.max(H0, TH / kz);
+    const RW = ROW + Math.min((LH - H0) / n, 200), gap = (LH - HEAD - FOOT - n * RW) / (n + 1);   /* خالی جگہ پہلے کارڈ / تصویر بڑی کرنے میں */
     const c = document.createElement('canvas');
-    c.width = W; c.height = HEAD + ms.length * ROW + FOOT;
-    const g = c.getContext('2d');
+    c.width = 1080; c.height = Math.round(LH * kz);
+    const g = c.getContext('2d'); g.scale(kz, kz);
     const A = 'Arial, Helvetica, "Noori", sans-serif', af = (px, b, fam) => `${b ? 'bold ' : ''}${px}px ${fam ? fam + ', ' : ''}${A}`;
     const hasAr = s => /[؀-ۿ]/.test(s);
     const drawMix = (txt, x, y, max, font) => {
@@ -480,9 +484,9 @@
       else { if (/PF_|Noori/.test(font)) txt = txt.replace(/ /g, '\u2002'); /* MR#003: اردو فونٹ میں انگریزی الفاظ کے بیچ جگہ */ g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(fit(g, txt, max), x, y); }
       g.direction = 'ltr'; g.textAlign = 'left';
     };
-    const pg = g.createLinearGradient(0, 0, 0, c.height);
+    const pg = g.createLinearGradient(0, 0, 0, LH);
     pg.addColorStop(0, P.page[0]); pg.addColorStop(1, P.page[1]);
-    g.fillStyle = pg; g.fillRect(0, 0, W, c.height);
+    g.fillStyle = pg; g.fillRect(0, 0, W, LH);
     const hg = g.createLinearGradient(0, 0, W, HEAD);
     hg.addColorStop(0, P.head[0]); hg.addColorStop(1, P.head[1]);
     g.fillStyle = hg; rr(g, 0, 0, W, HEAD - 22, [0, 0, 40, 40]); g.fill();
@@ -512,13 +516,14 @@
       lx += g.measureText(t).width;
     });
     g.direction = 'ltr';
-    let y = HEAD;
+    let y = HEAD + gap;
     for (let k = 0; k < ms.length; k++) {
       const m = ms[k];
       g.save(); g.shadowColor = 'rgba(15,40,40,.18)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
-      g.fillStyle = P.card; rr(g, PAD, y + 6, W - 2 * PAD, ROW - 16, P.radius); g.fill(); g.restore();
-      cardBorder(g, P, PAD, y + 6, W - 2 * PAD, ROW - 16);
-      const ps = 150, px = PAD + 18 + (P.radius > 40 ? 30 : 0), py = y + 6 + (ROW - 16 - ps) / 2;
+      g.fillStyle = P.card; rr(g, PAD, y + 6, W - 2 * PAD, RW - 16, P.radius); g.fill(); g.restore();
+      cardBorder(g, P, PAD, y + 6, W - 2 * PAD, RW - 16);
+      const q = ord ? qtyInfo(m) : null;
+      const ps = Math.min(RW - 46, 300, Math.max(150, W - 2 * PAD - 44 - (q ? 190 : 40) - 300)), px = PAD + 18 + (P.radius > 40 ? 30 : 0), py = y + 6 + (RW - 16 - ps) / 2;
       g.fillStyle = '#f1f5f9'; rr(g, px, py, ps, ps, 20); g.fill();
       let img = null;
       if (m.photo) {
@@ -531,19 +536,27 @@
         const kk = Math.min(ps / img.width, ps / img.height)   /* MS#038: پوری تصویر (کٹے نہیں) */, iw = img.width * kk, ih = img.height * kk;
         g.drawImage(img, px + (ps - iw) / 2, py + (ps - ih) / 2, iw, ih); g.restore();
       } else { g.font = '80px sans-serif'; g.textAlign = 'center'; g.fillText('💊', px + ps / 2, py + ps / 2 + 4); g.textAlign = 'left'; }
-      const cr = 74, cx = W - PAD - 22 - cr, cy = y + 6 + (ROW - 16) / 2;
-      const tx = px + ps + 26, tw = cx - cr - 20 - tx;
-      g.fillStyle = P.ink; drawMix(`${k + 1}. ${m.name}`, tx, cy - 30, tw, af(54, true, P.fName));
-      const q = ord ? qtyInfo(m) : null;
+      const cr = 74, cx = W - PAD - 22 - cr, cy = y + 6 + (RW - 16) / 2;
+      const tx = px + ps + 26, tw = (q ? cx - cr - 20 : W - PAD - 30) - tx;
+      // MR#004: بڑے کارڈ میں لمبا نام دو سطروں میں (کٹے نہیں)
+      const nm = `${k + 1}. ${m.name}`, nf = af(54, true, P.fName); g.font = nf;
+      let l1 = nm, l2 = '';
+      if (RW >= 280 && g.measureText(nm).width > tw && /\s/.test(nm.trim())) {
+        const ws = nm.split(/\s+/); l1 = ws.shift();
+        while (ws.length && g.measureText(l1 + ' ' + ws[0]).width <= tw) l1 += ' ' + ws.shift();
+        l2 = ws.join(' ');
+      }
+      g.fillStyle = P.ink;
+      if (l2) { drawMix(l1, tx, cy - 62, tw, nf); drawMix(l2, tx, cy + 2, tw, nf); } else drawMix(l1, tx, cy - 30, tw, nf);
       const sub = [m.potency, window.formEn(m.form), doseTxt(m.note), q && rxMedDays[m.id] ? rxMedDays[m.id] + ' days' : ''].filter(Boolean).join('  •  ');
-      g.fillStyle = P.muted; drawMix(sub, tx, cy + 34, tw, af(34, true));
+      g.fillStyle = P.muted; drawMix(sub, tx, cy + (l2 ? 62 : 34), tw, af(34, true));
       if (q) {
         g.fillStyle = P.ringFill; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
         g.lineWidth = 7; g.strokeStyle = P.ring; g.stroke();
         g.fillStyle = P.numInk; g.textAlign = 'center'; g.font = af(q.q > 99 ? 50 : 62, true, P.fNum); g.fillText(String(q.q), cx, cy - 12);
         g.fillStyle = P.ring; g.font = af(24, true); g.fillText(fit(g, q.unit, cr * 1.6), cx, cy + 36); g.textAlign = 'left';
       }
-      y += ROW;
+      y += RW + gap;
     }
     const tot = rxTotal(ms);
     g.fillStyle = P.foot; g.font = af(40, true); g.textAlign = 'left';

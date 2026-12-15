@@ -1152,7 +1152,7 @@ body.home .bnav{display:none}
       <button class="menu-btn" onclick="openBox('menuBox')" aria-label="Menu">☰</button>
     </div>
   </div>
-  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MR#003</span></div>
+  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MR#004</span></div>
   <div class="search">
     <span>🔍</span>
     <input id="q" type="search" dir="auto" placeholder="Type medicine, strength, name, disease or date…" autocomplete="off" oninput="render()">
@@ -1306,7 +1306,7 @@ body.home .bnav{display:none}
     <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this)">
     <input type="file" id="recvFile" accept=".json,application/json" style="display:none" onchange="receiveFile(this)">
     <button id="btnDriveOff" hidden>🔌 Disconnect from Drive</button>
-    <p class="hint" style="text-align:center">Version <span class="num">MR#003</span> — data is stored on this phone only, make a backup from time to time</p>
+    <p class="hint" style="text-align:center">Version <span class="num">MR#004</span> — data is stored on this phone only, make a backup from time to time</p>
   </div>
 </div>
 
@@ -1323,8 +1323,8 @@ body.home .bnav{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = 'MR#003';
-const UPDATE_NOTE = 'New Poster Studio: change poster theme, background, medicine card, text colours and fonts — medicine photos stay original';
+const APP_VERSION = 'MR#004';
+const UPDATE_NOTE = 'Poster is now full phone-screen size (9:16) — bigger medicine photos, long names on two lines';
 const KEY = 'medicineShelf.v1';
 const KEY_BAK = 'medicineShelf.v1.bak';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -2332,9 +2332,9 @@ function updOk() {
 })();
 $('hq') && renderHome();
 </script>
-<script src="rx.js?v=MR003"></script>
+<script src="rx.js?v=MR004"></script>
 <script src="meddb.js"></script>
 <script src="drive.js"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MR#003" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MR#004" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
 </body>
 </html>
