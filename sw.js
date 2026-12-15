@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medicine-record-MS#038';
+const CACHE_NAME = 'medicine-record-MR#039';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './drive.js', './rx.js', './meddb.js'];
 
 self.addEventListener('install', e => {
