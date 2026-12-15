@@ -24,12 +24,12 @@ jobs:
         shell: bash
         run: |
           set -e
-          EXP=MS
+          EXP=MR
           BAD=0
           while IFS= read -r -d '' z; do
             name=$(basename "$z"); up=$(echo "$name" | tr 'a-z' 'A-Z')
             rm -rf /tmp/x && mkdir -p /tmp/x
-            if [[ "$up" == ${EXP}* ]] && unzip -oq "$z" -d /tmp/x; then
+            if [[ "$up" == ${EXP}* || "$up" == MS* ]] && unzip -oq "$z" -d /tmp/x; then
               rm -rf /tmp/x/.git /tmp/x/.github /tmp/x/__MACOSX
               cp -a /tmp/x/. .
               echo "OK $name"
