@@ -430,9 +430,8 @@
     if (!ms.length) { toast('Select a medicine first'); return null; }
     return { r: { ...r, who: rxPName.trim() }, ms };
   }
-  const ordOpt = () => ({ days: rxDays, line: id => { const m = medById(id); return m ? qtyInfo(m).text : ''; } });
 
-  window.rxShare = () => { const s = selected(); if (s) shareMeds(s.ms.map(m => m.id), s.r, ordOpt()); };
+  window.rxShare = () => { const s = selected(); if (s) shareImage(s.ms, s.r, true); };   /* MS#038: تصویر + صاف پیغام */
 
   // دوبارہ منگوانے کا پیغام
   window.rxOrder = async () => {
@@ -521,7 +520,7 @@
       if (img) {
         g.save(); rr(g, px, py, ps, ps, 20); g.clip(); g.fillStyle = '#fff'; g.fillRect(px, py, ps, ps);
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-        const kk = Math.max(ps / img.width, ps / img.height), iw = img.width * kk, ih = img.height * kk;
+        const kk = Math.min(ps / img.width, ps / img.height)   /* MS#038: پوری تصویر (کٹے نہیں) */, iw = img.width * kk, ih = img.height * kk;
         g.drawImage(img, px + (ps - iw) / 2, py + (ps - ih) / 2, iw, ih); g.restore();
       } else { g.font = '80px sans-serif'; g.textAlign = 'center'; g.fillText('💊', px + ps / 2, py + ps / 2 + 4); g.textAlign = 'left'; }
       const cr = 74, cx = W - PAD - 22 - cr, cy = y + 6 + (ROW - 16) / 2;
