@@ -463,24 +463,28 @@
   }
   // Poster image (English, Arial, left to right). ord = true -> shows days and counts
   // MS#037 (مالک کا حکم): پوسٹر چھوٹا — اوپر مریض کا نام + کتنے دن، نیچے ہر دوائی ایک لائن: تصویر، اصل نام، گول دائرے میں گنتی
-  async function buildPoster(ms, r, ord) {
+  async function buildPoster(ms, r, ord, imgs) {
     const isRx = !!(r && r.id);
     r = r || {};
+    const P = posterPal();   /* MR#003: پوسٹر اسٹوڈیو کے رنگ / فونٹ (تصویر پر کوئی اثر نہیں) */
+    await posterFonts(P);
     const W = 1080, PAD = 36, HEAD = 250, ROW = 196, FOOT = 120;
     const c = document.createElement('canvas');
     c.width = W; c.height = HEAD + ms.length * ROW + FOOT;
     const g = c.getContext('2d');
-    const A = 'Arial, Helvetica, "Noori", sans-serif', af = (px, b) => `${b ? 'bold ' : ''}${px}px ${A}`;
+    const A = 'Arial, Helvetica, "Noori", sans-serif', af = (px, b, fam) => `${b ? 'bold ' : ''}${px}px ${fam ? fam + ', ' : ''}${A}`;
     const hasAr = s => /[؀-ۿ]/.test(s);
     const drawMix = (txt, x, y, max, font) => {
       g.font = font; txt = String(txt || '');
       if (hasAr(txt)) { g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(fit(g, txt, max), x + max, y); }
-      else { g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(fit(g, txt, max), x, y); }
+      else { if (/PF_|Noori/.test(font)) txt = txt.replace(/ /g, '\u2002'); /* MR#003: اردو فونٹ میں انگریزی الفاظ کے بیچ جگہ */ g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(fit(g, txt, max), x, y); }
       g.direction = 'ltr'; g.textAlign = 'left';
     };
-    g.fillStyle = '#f1f8f7'; g.fillRect(0, 0, W, c.height);
+    const pg = g.createLinearGradient(0, 0, 0, c.height);
+    pg.addColorStop(0, P.page[0]); pg.addColorStop(1, P.page[1]);
+    g.fillStyle = pg; g.fillRect(0, 0, W, c.height);
     const hg = g.createLinearGradient(0, 0, W, HEAD);
-    hg.addColorStop(0, '#0f766e'); hg.addColorStop(1, '#0d9488');
+    hg.addColorStop(0, P.head[0]); hg.addColorStop(1, P.head[1]);
     g.fillStyle = hg; rr(g, 0, 0, W, HEAD - 22, [0, 0, 40, 40]); g.fill();
     g.textBaseline = 'middle';
     const days = ord ? rxDays : 0;
@@ -488,16 +492,16 @@
     if (days) {
       g.font = af(78, true); const t = String(days);
       bw = Math.max(200, g.measureText(t).width + 80);
-      g.fillStyle = '#fbbf24'; rr(g, W - PAD - bw, 30, bw, 168, 30); g.fill();
-      g.fillStyle = '#78350f'; g.textAlign = 'center'; g.fillText(t, W - PAD - bw / 2, 92);
+      g.fillStyle = P.badge; rr(g, W - PAD - bw, 30, bw, 168, 30); g.fill();
+      g.fillStyle = P.badgeInk; g.textAlign = 'center'; g.fillText(t, W - PAD - bw / 2, 92);
       g.font = af(36, true); g.fillText(days === 1 ? 'DAY' : 'DAYS', W - PAD - bw / 2, 160); g.textAlign = 'left';
     }
     const hw = W - 2 * PAD - (bw ? bw + 24 : 0);
-    g.fillStyle = '#ccfbf1'; drawMix(isRx ? 'PRESCRIPTION' : 'MEDICINES', PAD, 56, hw, af(34, true));
-    g.fillStyle = '#fff'; drawMix(r.who || 'Patient', PAD, 118, hw, af(64, true));
+    g.fillStyle = P.hsub; drawMix(isRx ? 'PRESCRIPTION' : 'MEDICINES', PAD, 56, hw, af(34, true));
+    g.fillStyle = P.who; drawMix(r.who || 'Patient', PAD, 118, hw, af(64, true, P.fWho));
     // ہر حصہ الگ، بائیں سے دائیں — اردو ڈاکٹر کا نام باقی سطر کو الٹا نہ کرے
     const parts2 = [r.doctor ? `Dr ${r.doctor}` : '', r.date ? fmtDate(r.date) : '', `${ms.length} ${ms.length === 1 ? 'medicine' : 'medicines'}`].filter(Boolean);
-    g.fillStyle = '#e0f2f1'; g.font = af(32); g.textAlign = 'left';
+    g.fillStyle = P.hsub; g.font = af(32); g.textAlign = 'left';
     let lx = PAD;
     parts2.forEach((t, n) => {
       if (n) { g.direction = 'ltr'; g.fillText('  •  ', lx, 182); lx += g.measureText('  •  ').width; }
@@ -511,12 +515,16 @@
     let y = HEAD;
     for (let k = 0; k < ms.length; k++) {
       const m = ms[k];
-      g.save(); g.shadowColor = 'rgba(15,70,64,.16)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
-      g.fillStyle = '#fff'; rr(g, PAD, y + 6, W - 2 * PAD, ROW - 16, 28); g.fill(); g.restore();
-      const ps = 150, px = PAD + 18, py = y + 6 + (ROW - 16 - ps) / 2;
+      g.save(); g.shadowColor = 'rgba(15,40,40,.18)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
+      g.fillStyle = P.card; rr(g, PAD, y + 6, W - 2 * PAD, ROW - 16, P.radius); g.fill(); g.restore();
+      cardBorder(g, P, PAD, y + 6, W - 2 * PAD, ROW - 16);
+      const ps = 150, px = PAD + 18 + (P.radius > 40 ? 30 : 0), py = y + 6 + (ROW - 16 - ps) / 2;
       g.fillStyle = '#f1f5f9'; rr(g, px, py, ps, ps, 20); g.fill();
       let img = null;
-      if (m.photo) { try { const u = await Photos.url(m.photo); if (u) img = await loadImg(u); } catch (e) {} }
+      if (m.photo) {
+        if (imgs && imgs.has(m.photo)) img = imgs.get(m.photo);
+        else { try { const u = await Photos.url(m.photo); if (u) img = await loadImg(u); } catch (e) {} if (imgs) imgs.set(m.photo, img); }
+      }
       if (img) {
         g.save(); rr(g, px, py, ps, ps, 20); g.clip(); g.fillStyle = '#fff'; g.fillRect(px, py, ps, ps);
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -525,20 +533,20 @@
       } else { g.font = '80px sans-serif'; g.textAlign = 'center'; g.fillText('💊', px + ps / 2, py + ps / 2 + 4); g.textAlign = 'left'; }
       const cr = 74, cx = W - PAD - 22 - cr, cy = y + 6 + (ROW - 16) / 2;
       const tx = px + ps + 26, tw = cx - cr - 20 - tx;
-      g.fillStyle = '#0f172a'; drawMix(`${k + 1}. ${m.name}`, tx, cy - 30, tw, af(54, true));
+      g.fillStyle = P.ink; drawMix(`${k + 1}. ${m.name}`, tx, cy - 30, tw, af(54, true, P.fName));
       const q = ord ? qtyInfo(m) : null;
       const sub = [m.potency, window.formEn(m.form), doseTxt(m.note), q && rxMedDays[m.id] ? rxMedDays[m.id] + ' days' : ''].filter(Boolean).join('  •  ');
-      g.fillStyle = '#64748b'; drawMix(sub, tx, cy + 34, tw, af(34, true));
+      g.fillStyle = P.muted; drawMix(sub, tx, cy + 34, tw, af(34, true));
       if (q) {
-        g.fillStyle = '#f0fdfa'; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
-        g.lineWidth = 7; g.strokeStyle = '#0f766e'; g.stroke();
-        g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.font = af(q.q > 99 ? 50 : 62, true); g.fillText(String(q.q), cx, cy - 12);
-        g.fillStyle = '#0f766e'; g.font = af(24, true); g.fillText(fit(g, q.unit, cr * 1.6), cx, cy + 36); g.textAlign = 'left';
+        g.fillStyle = P.ringFill; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
+        g.lineWidth = 7; g.strokeStyle = P.ring; g.stroke();
+        g.fillStyle = P.numInk; g.textAlign = 'center'; g.font = af(q.q > 99 ? 50 : 62, true, P.fNum); g.fillText(String(q.q), cx, cy - 12);
+        g.fillStyle = P.ring; g.font = af(24, true); g.fillText(fit(g, q.unit, cr * 1.6), cx, cy + 36); g.textAlign = 'left';
       }
       y += ROW;
     }
     const tot = rxTotal(ms);
-    g.fillStyle = '#0f766e'; g.font = af(40, true); g.textAlign = 'left';
+    g.fillStyle = P.foot; g.font = af(40, true); g.textAlign = 'left';
     if (tot) g.fillText(`Total: ${fmtPrice(tot)}`, PAD, y + 40);
     g.textAlign = 'right'; g.font = af(32, true); g.fillText('💊 Medicine Record', W - PAD, y + 80); g.textAlign = 'left';
     const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .93));
@@ -580,29 +588,183 @@
     });
     return t.trim();
   }
-  async function shareImage(ms, r, ord) {
-    toast('Making image…');
-    const p = await buildPoster(ms, r, ord), text = captionFor(ms, r, ord);
-    try {
-      if (navigator.canShare && navigator.canShare({ files: [p.file] })) { await navigator.share({ files: [p.file], title: 'Medicine Record', text }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    // فون شیئر نہ دے تو: تصویر محفوظ، اور واٹس ایپ پر لکھا ہوا پیغام
-    const a = document.createElement('a'); a.href = URL.createObjectURL(p.blob); a.download = p.name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    toast('Image saved — attach it in WhatsApp ✔');
-    setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'), 900);
+  // ---------- MR#003: پوسٹر اسٹوڈیو (DDL جیسے رنگ، پس منظر، کیپسول، فونٹ) ----------
+  // صرف پوسٹر کی سجاوٹ بدلتی ہے — دوائی کی اصل تصویر پر کوئی رنگ / فلٹر / کٹائی نہیں (پوری تصویر، سفید ڈبے میں)
+  const PS_KEY = 'medicineShelf.posterStyle.v1';
+  const PTHEMES = [
+    { id: 'classic', name: 'Classic', page: ['#f1f8f7', '#f1f8f7'], head: ['#0f766e', '#0d9488'], card: '#ffffff', ink: '#0f172a', muted: '#64748b', acc: '#0f766e', badge: '#fbbf24', badgeInk: '#78350f' },
+    { id: 'royal', name: 'Royal blue', page: ['#1E3FD8', '#5BA8FF'], head: ['#1E3A8A', '#0B1A4F'], card: '#FFFFFF', ink: '#0F1E45', muted: '#5B6B8C', acc: '#1D4ED8', badge: '#FF8F00', badgeInk: '#fff' },
+    { id: 'emerald', name: 'Emerald', page: ['#059669', '#34D399'], head: ['#065F46', '#022C22'], card: '#FFFFFF', ink: '#0B3B2A', muted: '#4F7A68', acc: '#047857', badge: '#F59E0B', badgeInk: '#fff' },
+    { id: 'sunset', name: 'Orange', page: ['#F4511E', '#FFB300'], head: ['#BF360C', '#5D1A06'], card: '#FFFFFF', ink: '#3E1306', muted: '#8A5A44', acc: '#E64A19', badge: '#3949AB', badgeInk: '#fff' },
+    { id: 'violet', name: 'Violet', page: ['#7C3AED', '#EC4899'], head: ['#5B21B6', '#2E1065'], card: '#FFFFFF', ink: '#2E1065', muted: '#6B5B8E', acc: '#7C3AED', badge: '#F59E0B', badgeInk: '#fff' },
+    { id: 'ruby', name: 'Red', page: ['#C62828', '#FF5252'], head: ['#8E0000', '#3B0000'], card: '#FFFFFF', ink: '#3B0A0A', muted: '#8B5A5A', acc: '#C62828', badge: '#00897B', badgeInk: '#fff' },
+    { id: 'teal', name: 'Teal', page: ['#00838F', '#26C6DA'], head: ['#006064', '#002B30'], card: '#FFFFFF', ink: '#06343A', muted: '#4B7280', acc: '#00838F', badge: '#E91E63', badgeInk: '#fff' },
+    { id: 'night', name: 'Night gold', page: ['#0B1220', '#1E3A5F'], head: ['#F59E0B', '#B45309'], card: '#1E293B', ink: '#F8FAFC', muted: '#94A3B8', acc: '#F59E0B', badge: '#0B1220', badgeInk: '#F59E0B' }
+  ];
+  const PFONTS = [
+    { id: 'arial', name: 'Arial', fam: '' },
+    { id: 'serif', name: 'Serif', fam: 'Georgia, "Times New Roman", serif' },
+    { id: 'mono', name: 'Mono', fam: '"Courier New", monospace' },
+    { id: 'noori', name: 'نوری نستعلیق', fam: '"Noori"' },
+    { id: 'ksh', name: 'نوری کشیدہ', fam: '"NooriKasheeda"' },
+    { id: 'naskh', name: 'نفیس نسخ', fam: '"PF_naskh"', file: 'pf-naskh' },
+    { id: 'akram', name: 'اکرم', fam: '"PF_akram"', file: 'pf-akram' },
+    { id: 'thuluth', name: 'ثلث', fam: '"PF_thuluth"', file: 'pf-thuluth' },
+    { id: 'gandhara', name: 'گندھارا ثلث', fam: '"PF_gandhara"', file: 'pf-gandhara' },
+    { id: 'khush', name: 'جمیل خوش خطی', fam: '"PF_khush"', file: 'pf-khush' },
+    { id: 'almas', name: 'الماس', fam: '"PF_almas"', file: 'pf-almas' },
+    { id: 'fars', name: 'الفارس', fam: '"PF_fars"', file: 'pf-fars' },
+    { id: 'qalam', name: 'القلم', fam: '"PF_qalam"', file: 'pf-qalam' },
+    { id: 'ptb', name: 'سادہ موٹا', fam: '"PF_ptb"', file: 'pf-ptb' }
+  ];
+  (() => { let css = ''; PFONTS.forEach(f => { if (f.file) css += `@font-face{font-family:'PF_${f.id}';src:url('fonts/${f.file}.woff') format('woff');font-display:swap;}`; }); const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); })();
+  const PSW = ['#FFFFFF', '#FFF8E7', '#FFE9A8', '#FFC83D', '#FF9F1C', '#FF6B35', '#E53935', '#B71C1C', '#F06292', '#EC4899', '#C2185B', '#9C27B0', '#7C3AED', '#4527A0', '#1D4ED8', '#0B1A4F', '#0288D1', '#38BDF8', '#00ACC1', '#0EA5A5', '#16A34A', '#66BB6A', '#A3E635', '#7C4A21', '#546E7A', '#111827'];
+  const PBORD = [['none', 'None'], ['solid', 'Thin'], ['thick', 'Thick'], ['dash', 'Dash'], ['dot', 'Dots'], ['double', 'Double']];
+  const PSHAPE = [['round', 'Rounded', 28], ['pill', 'Capsule', 90], ['square', 'Square', 8]];
+  const PS_DEF = { theme: 'classic', bg: '', head: '', card: '', ink: '', who: '', ring: '', border: 'none', shape: 'round', fName: 'arial', fWho: 'arial', fNum: 'arial' };
+  let PS = (() => { try { const o = JSON.parse(localStorage.getItem(PS_KEY)); if (o && typeof o === 'object') return Object.assign({}, PS_DEF, o); } catch (e) {} return Object.assign({}, PS_DEF); })();
+  const psSave = () => { try { localStorage.setItem(PS_KEY, JSON.stringify(PS)); } catch (e) {} };
+  const hexRgb = h => { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/./g, x => x + x); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mix = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const lum = h => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+  const fontOf = id => (PFONTS.find(f => f.id === id) || PFONTS[0]).fam;
+  function posterPal() {
+    const t = PTHEMES.find(x => x.id === PS.theme) || PTHEMES[0];
+    const page = PS.bg ? [PS.bg, mix(PS.bg, '#ffffff', lum(PS.bg) > .85 ? 0 : .3)] : t.page;
+    const head = PS.head ? [PS.head, mix(PS.head, '#000000', .35)] : t.head;
+    const card = PS.card || t.card, ring = PS.ring || t.acc;
+    const cardDark = lum(card) < .45;
+    const ink = PS.ink || (cardDark ? '#F8FAFC' : t.ink);
+    const muted = PS.ink ? mix(PS.ink, card, .35) : (cardDark && !PS.card ? t.muted : (cardDark ? '#CBD5E1' : t.muted));
+    const headLight = lum(head[0]) > .7;
+    const pageMid = mix(page[0], page[1], .5);
+    return {
+      page, head, card, ink, muted, ring,
+      ringFill: mix(ring, card, .88), numInk: lum(mix(ring, card, .88)) > .5 ? (cardDark ? '#0f172a' : ink) : '#ffffff',
+      who: PS.who || (headLight ? '#0f172a' : '#ffffff'), hsub: headLight ? '#334155' : 'rgba(255,255,255,.86)',
+      badge: t.badge, badgeInk: t.badgeInk,
+      foot: lum(pageMid) > .6 ? (PS.bg ? mix(PS.bg, '#000000', .6) : ring) : '#ffffff',
+      radius: (PSHAPE.find(s => s[0] === PS.shape) || PSHAPE[0])[2], border: PS.border,
+      fName: fontOf(PS.fName), fWho: fontOf(PS.fWho), fNum: fontOf(PS.fNum)
+    };
   }
-  window.rxPoster = async () => {
-    const s = selected(); if (!s) return;
-    toast('Making poster…');
-    const p = await buildPoster(s.ms, s.r, true);
+  async function posterFonts(P) {
+    if (!document.fonts || !document.fonts.load) return;
+    const fams = [...new Set([P.fName, P.fWho, P.fNum].filter(f => f && f.startsWith('"')))];
+    try { await Promise.race([Promise.all(fams.map(f => document.fonts.load(`bold 54px ${f}`, 'Aa1 دوا'))), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+  }
+  function cardBorder(g, P, x, y, w, h) {
+    const b = P.border; if (!b || b === 'none') return;
+    g.save(); g.strokeStyle = P.ring; g.lineWidth = b === 'thick' ? 9 : 4;
+    g.setLineDash(b === 'dash' ? [22, 12] : b === 'dot' ? [3, 11] : []); if (b === 'dot') { g.lineCap = 'round'; g.lineWidth = 6; }
+    rr(g, x + 2, y + 2, w - 4, h - 4, Math.max(4, P.radius - 2)); g.stroke();
+    if (b === 'double') { g.lineWidth = 3; rr(g, x + 11, y + 11, w - 22, h - 22, Math.max(4, P.radius - 11)); g.stroke(); }
+    g.restore();
+  }
+
+  document.body.insertAdjacentHTML('beforeend', `
+<div class="overlay" id="psBox" style="z-index:30" onclick="if(event.target===this)psClose()">
+  <div class="sheet psheet">
+    <div class="pshd"><b>🎨 Poster Studio</b><button class="psx" onclick="psClose()" aria-label="Close">✕</button></div>
+    <div class="psprev"><img id="psImg" alt="Poster preview"><div class="psbusy" id="psBusy">…</div></div>
+    <div class="pstabs"><button data-t="theme" class="on" onclick="psTab('theme')">🎨 Theme</button><button data-t="color" onclick="psTab('color')">🖌️ Colors</button><button data-t="font" onclick="psTab('font')">🔤 Fonts</button></div>
+    <div class="psbody" id="psBody"></div>
+    <div class="row"><button class="btn cancel" onclick="psReset()">↺ Reset</button><button class="btn save" id="psGo" onclick="psShare()">📤 Share</button></div>
+  </div>
+</div>`);
+  const psCss = document.createElement('style');
+  psCss.textContent = `
+  .psheet { max-width: 620px; padding-top: 10px; }
+  .pshd { display: flex; align-items: center; justify-content: space-between; font-size: 19px; color: var(--main); }
+  .psx { border: 0; background: #f1f5f9; border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
+  .psprev { position: relative; margin: 8px 0; background: #e2e8f0; border-radius: 14px; text-align: center; padding: 6px; }
+  .psprev img { display: block; margin: 0 auto; max-width: 100%; max-height: 38vh; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .psbusy { position: absolute; top: 8px; right: 12px; background: rgba(15,23,42,.6); color: #fff; border-radius: 10px; padding: 0 8px; font-size: 14px; display: none; }
+  .psbusy.on { display: block; }
+  .pstabs { display: flex; gap: 6px; }
+  .pstabs button { flex: 1; border: 0; border-radius: 20px; padding: 6px 4px; background: #f1f5f9; font: inherit; font-size: 15px; cursor: pointer; color: #334155; }
+  .pstabs button.on { background: var(--main); color: #fff; }
+  .psbody { margin-top: 6px; }
+  .psrow { margin-top: 8px; }
+  .psrow > b { display: block; font-size: 14px; color: #475569; margin-bottom: 4px; }
+  .pssw { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pssw button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #cbd5e1; cursor: pointer; padding: 0; font-size: 13px; background: #fff; }
+  .pssw button.on { outline: 3px solid #0f172a; outline-offset: 2px; }
+  .pschips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pschips button { border: 2px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 2px 10px; cursor: pointer; font-size: 15px; color: #0f172a; min-height: 34px; }
+  .pschips button.on { border-color: var(--main); background: #f0fdfa; box-shadow: 0 0 0 2px var(--main); }
+  .psth { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .psth button { border: 3px solid transparent; border-radius: 14px; padding: 0; cursor: pointer; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .psth button.on { border-color: #0f172a; }
+  .psth i { display: block; height: 30px; font-style: normal; }
+  .psth span { display: block; font-size: 12px; padding: 2px 0; color: #0f172a; }
+  .psfont button { font-weight: normal !important; }`;
+  document.head.appendChild(psCss);
+
+  let psCtx = null, psTabNow = 'theme', psTimer = 0, psSeq = 0, psLast = null, psUrl = null;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function swRow(label, key) {
+    const cur = PS[key];
+    return `<div class="psrow"><b>${label}</b><div class="pssw"><button class="${cur ? '' : 'on'}" title="Theme default" onclick="psSet('${key}','')">⟲</button>${PSW.map(c => `<button class="${cur === c ? 'on' : ''}" style="background:${c}" aria-label="${c}" onclick="psSet('${key}','${c}')"></button>`).join('')}</div></div>`;
+  }
+  function chipRow(label, key, list) {
+    return `<div class="psrow"><b>${label}</b><div class="pschips">${list.map(x => `<button class="${PS[key] === x[0] ? 'on' : ''}" onclick="psSet('${key}','${x[0]}')">${x[1]}</button>`).join('')}</div></div>`;
+  }
+  function fontRow(label, key) {
+    return `<div class="psrow psfont"><b>${label}</b><div class="pschips">${PFONTS.map(f => `<button class="${PS[key] === f.id ? 'on' : ''}" style="font-family:${esc(f.fam || 'Arial')}, Arial, sans-serif !important" onclick="psSet('${key}','${f.id}')">${esc(f.name)} · Aa 123</button>`).join('')}</div></div>`;
+  }
+  function psDraw() {
+    const b = document.getElementById('psBody'); if (!b) return;
+    document.querySelectorAll('.pstabs button').forEach(x => x.classList.toggle('on', x.dataset.t === psTabNow));
+    if (psTabNow === 'theme') {
+      b.innerHTML = `<div class="psrow"><b>Poster theme</b><div class="psth">${PTHEMES.map(t => `<button class="${PS.theme === t.id ? 'on' : ''}" onclick="psTheme('${t.id}')"><i style="background:linear-gradient(135deg,${t.head[0]} 0 45%,${t.page[0]} 45% 75%,${t.page[1]})"></i><span>${t.name}</span></button>`).join('')}</div></div>`
+        + chipRow('💊 Medicine card shape', 'shape', PSHAPE) + chipRow('🔲 Card border', 'border', PBORD);
+    } else if (psTabNow === 'color') {
+      b.innerHTML = swRow('🖼️ Background', 'bg') + swRow('🟦 Top band', 'head') + swRow('💊 Medicine card (capsule)', 'card')
+        + swRow('✍️ Medicine name text', 'ink') + swRow('👤 Patient name text', 'who') + swRow('🔵 Count circle / border', 'ring');
+    } else {
+      b.innerHTML = fontRow('👤 Patient name font', 'fWho') + fontRow('💊 Medicine name font', 'fName') + fontRow('🔢 Count number font', 'fNum');
+    }
+  }
+  function psRender() {
+    clearTimeout(psTimer);
+    psTimer = setTimeout(async () => {
+      if (!psCtx) return;
+      const my = ++psSeq; document.getElementById('psBusy').classList.add('on');
+      try {
+        const p = await buildPoster(psCtx.ms, psCtx.r, psCtx.ord, psCtx.imgs);
+        if (my !== psSeq || !psCtx) return;
+        psLast = p; if (psUrl) URL.revokeObjectURL(psUrl); psUrl = URL.createObjectURL(p.blob);
+        document.getElementById('psImg').src = psUrl;
+      } catch (e) { console.warn(e); }
+      if (my === psSeq) document.getElementById('psBusy').classList.remove('on');
+    }, 120);
+  }
+  window.psTab = t => { psTabNow = t; psDraw(); };
+  window.psSet = (k, v) => { PS[k] = v; psSave(); psDraw(); psRender(); };
+  window.psTheme = id => { PS.theme = id; ['bg', 'head', 'card', 'ink', 'who', 'ring'].forEach(k => PS[k] = ''); psSave(); psDraw(); psRender(); };
+  window.psReset = () => { PS = Object.assign({}, PS_DEF); psSave(); psDraw(); psRender(); };
+  window.psClose = () => { psCtx = null; psLast = null; psSeq++; closeBox('psBox'); if (psUrl) { URL.revokeObjectURL(psUrl); psUrl = null; } document.getElementById('psImg').removeAttribute('src'); };
+  function openStudio(ms, r, ord, caption, title) {
+    psCtx = { ms, r, ord, caption, title, imgs: new Map() }; psLast = null;
+    document.getElementById('psImg').removeAttribute('src');
+    psDraw(); openBox('psBox'); psRender();
+  }
+  window.psShare = async () => {
+    if (!psCtx) return;
+    if (!psLast) { toast('Making poster…'); return; }
+    const p = psLast, text = psCtx.caption ? captionFor(psCtx.ms, psCtx.r, psCtx.ord) : '';
     try {
-      if (navigator.canShare && navigator.canShare({ files: [p.file] })) { await navigator.share({ files: [p.file], title: 'Prescription' }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [p.file] })) { const d = { files: [p.file], title: psCtx.title }; if (text) d.text = text; await navigator.share(d); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(p.blob); a.download = p.name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    toast('Poster saved ✔');
+    if (text) { toast('Image saved — attach it in WhatsApp ✔'); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'), 900); }
+    else toast('Poster saved ✔');
   };
+  // MR#003: شیئر / پوسٹر سے پہلے پوسٹر اسٹوڈیو (رنگ / فونٹ چن کر، پھر 📤 Share)
+  function shareImage(ms, r, ord) { openStudio(ms, r, ord, true, 'Medicine Record'); }
+  window.rxPoster = () => { const s = selected(); if (s) openStudio(s.ms, s.r, true, false, 'Prescription'); };
   // واٹس ایپ: تصویر + دوائی کا نام + طاقت + کمپنی
   window.rxWhatsApp = () => { const s = selected(); if (s) shareImage(s.ms, s.r, true); };
   // دوائیوں کی فہرست سے (کارڈ / منتخب کر کے) تصویر کے ساتھ شیئر
