@@ -454,7 +454,7 @@
   .rxthumbs { display: flex; gap: 6px; margin-top: 6px; }
   .rxt { width: 54px; height: 54px; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 22px;
     background: linear-gradient(160deg, #f0fdfa, #ede9fe); box-shadow: 0 3px 0 rgba(99,102,241,.2); }
-  .rxt img, .rxph img { width: 100%; height: 100%; object-fit: cover; }
+  .rxt img, .rxph img { width: 100%; height: 100%; object-fit: contain; background: #fff; }   /* MS#038: دوائی کی پوری تصویر، کٹے نہیں */
   .rxsheet { padding-bottom: 14px; }
   .rxinfo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
   .rxselall { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-weight: 700; color: #0f766e; }
@@ -538,7 +538,7 @@
   .rxtool span { color: #1e1b4b; }
   .rxvf { position: relative; flex: none; width: calc(var(--u) * 366); height: calc(var(--u) * 257); border-radius: calc(var(--u) * 28); background: #cfe0fb; }
   .rxvf .vfimg { position: absolute; inset: calc(var(--u) * 9); border-radius: calc(var(--u) * 18); overflow: hidden; background: #dfe6f2; cursor: pointer; }
-  .rxvf .vfimg img, .rxvf .vfimg svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rxvf .vfimg img, .rxvf .vfimg svg { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
   .vb { position: absolute; width: calc(var(--u) * 62); height: calc(var(--u) * 62); border: calc(var(--u) * 8) solid #2f6df0; pointer-events: none; }
   .vb.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: calc(var(--u) * 28); }
   .vb.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: calc(var(--u) * 28); }
@@ -944,6 +944,9 @@ main{padding-bottom:78px}
 .htit b{display:block;font-size:19px;line-height:1.15}
 .htit small{font-size:12px;opacity:.9}
 .hmenu{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:22px}
+/* MS#038 (مالک کا حکم): نئی ہوم اسکرین پر بھی پیلا Help Desk */
+.hhd{flex:none;background:none;border:0;padding:0;cursor:pointer}
+.hhd .pbthd-sos{font-size:12px!important}
 .hsb{margin:12px 0 -58px;background:#fff;border-radius:26px;display:flex;align-items:center;gap:8px;padding:8px 12px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
 .hsb input{flex:1;border:0;outline:0;font-size:15px;min-width:0;font-family:Arial,sans-serif;background:transparent}
 .hsb button{border:0;background:none;font-size:20px}
@@ -1045,7 +1048,7 @@ body.home .bnav{display:none}
   .rxh1 { display: flex; align-items: center; gap: 8px; }
   .rxh1 h2 { margin: 0 !important; font-size: 19px !important; line-height: 1.3; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rxh1 .rxpic { flex: none; width: 46px; height: 46px; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-  .rxh1 .rxpic img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+  .rxh1 .rxpic img { width: 100%; height: 100%; max-height: none; object-fit: contain; background: #fff; }
   #rxBox .rxinfo { margin: 4px 0 0; gap: 4px; font-size: 13px; }
   #rxBox .rxinfo > span { padding: 1px 8px; }
   #rxBox .note { font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1087,8 +1090,8 @@ body.home .bnav{display:none}
   .slp .dy b { display: block; font-size: 30px; } .slp .dy small { font-size: 12px; font-weight: bold; }
   .slp .ln { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #999; }
   .slp .ln .n { flex: none; width: 20px; font-weight: bold; font-size: 15px; }
-  .slp .ln .ph { flex: none; width: 46px; height: 46px; border: 1px solid #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 20px; filter: grayscale(1); }
-  .slp .ln .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .slp .ln .ph { flex: none; width: 58px; height: 58px; background: #fff; border: 1px solid #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 20px; filter: grayscale(1); }
+  .slp .ln .ph img { width: 100%; height: 100%; object-fit: contain; }   /* MS#038: پوری تصویر */
   .slp .ln .t { flex: 1; min-width: 0; }
   .slp .ln .t b { display: block; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slp .ln .t span { display: block; font-size: 12px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1109,7 +1112,7 @@ body.home .bnav{display:none}
 <div id="home">
   <div class="hhead">
     <div class="htop"><button class="hmenu" onclick="openBox('menuBox')" aria-label="Menu">☰</button><div class="hlogo">💚</div>
-      <div class="htit"><b>Medicine Record</b><small>Your best health companion</small></div></div>
+      <div class="htit"><b>Medicine Record</b><small>Your best health companion</small></div><button class="hhd" onclick="openHelpDesk()" title="PBT Help Desk" aria-label="Help Desk"><span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr"><b style="background:#111;color:#facc15;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">?</b>Help Desk</span></button></div>
     <div class="hsb"><span>🔍</span><input id="hq" type="search" dir="auto" placeholder="Search patient, doctor, medicine…" autocomplete="off" oninput="homeSearch()"><button onclick="homeMic()" aria-label="Voice search">🎤</button></div>
   </div>
   <div class="hbody">
@@ -1149,7 +1152,7 @@ body.home .bnav{display:none}
       <button class="menu-btn" onclick="openBox('menuBox')" aria-label="Menu">☰</button>
     </div>
   </div>
-  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MS#037</span></div>
+  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MS#038</span></div>
   <div class="search">
     <span>🔍</span>
     <input id="q" type="search" dir="auto" placeholder="Type medicine, strength, name, disease or date…" autocomplete="off" oninput="render()">
@@ -1303,7 +1306,7 @@ body.home .bnav{display:none}
     <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this)">
     <input type="file" id="recvFile" accept=".json,application/json" style="display:none" onchange="receiveFile(this)">
     <button id="btnDriveOff" hidden>🔌 Disconnect from Drive</button>
-    <p class="hint" style="text-align:center">Version <span class="num">MS#037</span> — data is stored on this phone only, make a backup from time to time</p>
+    <p class="hint" style="text-align:center">Version <span class="num">MS#038</span> — data is stored on this phone only, make a backup from time to time</p>
   </div>
 </div>
 
@@ -1320,8 +1323,8 @@ body.home .bnav{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = 'MS#037';
-const UPDATE_NOTE = 'Prescription is now compact: one line per medicine with the count in a circle, a new black & white one-page view (Page) to show at the medical store, and a matching compact poster';
+const APP_VERSION = 'MS#038';
+const UPDATE_NOTE = 'Help Desk button on the home screen, full medicine photos (not cut) in the prescription, poster and black & white page, and Share now sends a clean picture with a neat message';
 const KEY = 'medicineShelf.v1';
 const KEY_BAK = 'medicineShelf.v1.bak';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -2007,6 +2010,8 @@ function unpackMeds(arr) {
 async function shareMeds(ids, rx, opt) {
   const list = ids.map(id => meds.find(m => m.id === id)).filter(Boolean);
   if (!list.length) return;
+  /* MS#038 (مالک کا حکم — «شیئر پر عجیب لمبا فارمولا»): شیئر = خوبصورت تصویر (پوسٹر) + صاف پیغام؛ لمبا #share= لنک نہیں */
+  if (!rx && window.msShareImage) { window.msShareImage(ids); return; }
   const whos = [...new Set(list.map(m => m.who).filter(Boolean))];
   let text = '💊 *Medicine Record*\n';
   if (rx) {
@@ -2032,10 +2037,6 @@ async function shareMeds(ids, rx, opt) {
   });
   const tot = list.reduce((s, m) => s + (Number(m.price) || 0), 0);
   if (rx && tot) text += `\n💰 Total price: ${fmtPrice(tot)}\n`;
-  const pkt = { v: 1, m: packMeds(list) };
-  if (rx) pkt.rx = { w: rx.who || '', dr: rx.doctor || '', d: rx.date || '', t: rx.note || '' };
-  const link = location.origin + location.pathname + '#share=' + b64enc(JSON.stringify(pkt));
-  text += `\n📲 Open this link to save in your Medicine Record app:\n${link}`;
 
   try {
     if (navigator.share) { await navigator.share({ title: 'Medicine Record', text }); toggleSelect(false); return; }
@@ -2334,6 +2335,6 @@ $('hq') && renderHome();
 <script src="rx.js?v=037"></script>
 <script src="meddb.js"></script>
 <script src="drive.js"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MS#037" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MS#038" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
 </body>
 </html>
