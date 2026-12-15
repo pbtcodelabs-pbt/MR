@@ -72,7 +72,7 @@
           <div class="rxtools">
             <button type="button" class="rxtool" onclick="rxCropPhoto()"><svg class="i"><use href="#rx-crop"/></svg><span>Crop</span></button>
             <button type="button" class="rxtool" onclick="rxZoomView()"><svg class="i"><use href="#rx-search"/></svg><span>Zoom</span></button>
-            <button type="button" class="rxtool sun" onclick="rxSoon('Light')"><svg class="i"><use href="#rx-sun"/></svg><span>Light</span></button>
+            <button type="button" class="rxtool sun" onclick="rxCropPhoto()"><svg class="i"><use href="#rx-sun"/></svg><span>Light</span></button>
           </div>
         </div>
         <div class="rxvf">

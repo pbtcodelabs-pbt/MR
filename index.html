@@ -1001,12 +1001,18 @@ body.home .bnav{display:none}
   .crtop button { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 8px; padding: 7px 11px; font: 13px Arial, sans-serif; }
   .crstage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; }
   .crwrap { position: relative; display: inline-block; line-height: 0; overflow: hidden; }
-  .crwrap img { display: block; max-width: calc(100vw - 20px); max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); user-select: none; -webkit-user-drag: none; }
+  .crwrap img { display: block; max-width: calc(100vw - 20px); max-height: calc(100vh - 290px); max-height: calc(100dvh - 290px); user-select: none; -webkit-user-drag: none; }
   .crbox { position: absolute; border: 2px solid #34d399; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); cursor: move; touch-action: none; }
   .crbox .h { position: absolute; width: 26px; height: 26px; background: #34d399; border: 2px solid #fff; border-radius: 50%; box-sizing: border-box; }
   .crbox .tl { left: -13px; top: -13px; } .crbox .tr { right: -13px; top: -13px; } .crbox .bl { left: -13px; bottom: -13px; } .crbox .br { right: -13px; bottom: -13px; }
   .crbox .t, .crbox .b { left: 50%; margin-left: -13px; width: 26px; height: 14px; border-radius: 7px; } .crbox .t { top: -8px; } .crbox .b { bottom: -8px; }
   .crbox .l, .crbox .r { top: 50%; margin-top: -13px; width: 14px; height: 26px; border-radius: 7px; } .crbox .l { left: -8px; } .crbox .r { right: -8px; }
+  .cradj { padding: 4px 10px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; color: #e2e8f0; font: 12px Arial, sans-serif; touch-action: auto; }
+  .cradj label { display: flex; flex-direction: column; color: #e2e8f0; font-size: 12px; margin: 0; }
+  .cradj input { width: 100%; accent-color: #10b981; margin: 2px 0 0; height: 22px; }
+  .cradb { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 4px; }
+  .cradb button { flex: 1; background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 8px; padding: 7px 2px; font: 12px Arial, sans-serif; }
+  .cradb button.on { background: #0ea5e9; }
   .crbar { display: flex; gap: 6px; padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)); }
   .crbar button { flex: 1; background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 8px; padding: 9px 2px; font: 12px Arial, sans-serif; }
   .crbar .pri { background: #10b981; font-weight: bold; }
@@ -1102,7 +1108,7 @@ body.home .bnav{display:none}
   .slpbar button { flex: 1; padding: 11px 4px; border: 2px solid #000; border-radius: 12px; background: #fff; color: #000; font: bold 15px Arial, sans-serif; cursor: pointer; }
   .slpbar button.pri { background: #000; color: #fff; }
   @media print { body > *:not(#rxSlip) { display: none !important; } #rxSlip { position: static; overflow: visible; } .slpbar { display: none; } .slp { padding-bottom: 0; } }
-  /* MR#005 (مالک کا حکم): دوائی کا نام کہیں نہ کٹے — پورا نام، ضرورت ہو تو اگلی سطر میں */
+  /* MR#006 (مالک کا حکم): دوائی کا نام کہیں نہ کٹے — پورا نام، ضرورت ہو تو اگلی سطر میں */
   .name, #rxBox .rxd b, .slp .ln .t b, .slp .ln .t span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; }
 </style>
 </head>
@@ -1154,7 +1160,7 @@ body.home .bnav{display:none}
       <button class="menu-btn" onclick="openBox('menuBox')" aria-label="Menu">☰</button>
     </div>
   </div>
-  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MR#005</span></div>
+  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MR#006</span></div>
   <div class="search">
     <span>🔍</span>
     <input id="q" type="search" dir="auto" placeholder="Type medicine, strength, name, disease or date…" autocomplete="off" oninput="render()">
@@ -1308,7 +1314,7 @@ body.home .bnav{display:none}
     <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this)">
     <input type="file" id="recvFile" accept=".json,application/json" style="display:none" onchange="receiveFile(this)">
     <button id="btnDriveOff" hidden>🔌 Disconnect from Drive</button>
-    <p class="hint" style="text-align:center">Version <span class="num">MR#005</span> — data is stored on this phone only, make a backup from time to time</p>
+    <p class="hint" style="text-align:center">Version <span class="num">MR#006</span> — data is stored on this phone only, make a backup from time to time</p>
   </div>
 </div>
 
@@ -1325,8 +1331,8 @@ body.home .bnav{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = 'MR#005';
-const UPDATE_NOTE = 'Medicine names are never cut now — full name on poster, page and cards (two lines if needed)';
+const APP_VERSION = 'MR#006';
+const UPDATE_NOTE = 'Photo editor: Light, Contrast, Color and Sharp text sliders, Auto enhance, and round corners for medicine photos';
 const KEY = 'medicineShelf.v1';
 const KEY_BAK = 'medicineShelf.v1.bak';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -1651,7 +1657,9 @@ function compressPhoto(file) {
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', 0.88);
+      // MR#006: گول کونوں والی (شفاف) تصویر شفاف ہی رہے — jpeg میں کالے کونے بن جاتے
+      if (/png|webp/.test(file.type || '')) c.toBlob(b => b && b.type === 'image/webp' ? res(b) : c.toBlob(b2 => b2 ? res(b2) : rej(), 'image/png'), 'image/webp', 0.9);
+      else c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', 0.88);
     };
     img.onerror = rej;
     img.src = URL.createObjectURL(file);
@@ -1835,7 +1843,7 @@ async function onScanImage(input) {
   let f = input.files[0];
   input.value = '';
   if (!f) return;
-  if (scanMode !== 'search') { const cb = await cropImage(f); if (!cb) return; f = new File([cb], 'crop.jpg', { type: 'image/jpeg' }); }
+  if (scanMode !== 'search') { const cb = await cropImage(f); if (!cb) return; f = new File([cb], 'crop.' + ((cb.type || '').split('/')[1] || 'jpg'), { type: cb.type || 'image/jpeg' }); }
   scanRes = null; scanPhotoBlob = null;
   const search = scanMode === 'search';
   $('scanTitle').textContent = search ? '🔎 Scan search' : '📷 Scan medicine';
@@ -2164,6 +2172,15 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ---------- MS#034: crop editor ----------
+// MR#006: لکھائی صاف کرنے کو sharpen (3×3 unsharp)
+function sharpen(g, W, H, t) {
+  const id = g.getImageData(0, 0, W, H), s = id.data, d = new Uint8ClampedArray(s), c = 1 + 4 * t;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = (y * W + x) * 4;
+    for (let ch = 0; ch < 3; ch++) d[i + ch] = c * s[i + ch] - t * (s[i + ch - 4] + s[i + ch + 4] + s[i + ch - W * 4] + s[i + ch + W * 4]);
+  }
+  id.data.set(d); g.putImageData(id, 0, 0);
+}
 let _cropCur = null;
 function cropClose() { if (_cropCur) _cropCur(null); }
 function cropImage(file) {
@@ -2176,23 +2193,49 @@ function cropImage(file) {
         + '<div class="crstage"><div class="crwrap"><img alt=""><div class="crbox">'
         + ['tl', 'tr', 'bl', 'br', 't', 'b', 'l', 'r'].map(h => '<i class="h ' + h + '" data-h="' + h + '"></i>').join('')
         + '</div></div></div>'
+        /* MR#006 (مالک کا حکم): روشنی، کنٹراسٹ، رنگ، لکھائی صاف (sharp) کے سلائیڈر + گول کونے */
+        + '<div class="cradj"><label>☀️ Light<input type="range" data-f="b" min="50" max="200" value="100"></label><label>◐ Contrast<input type="range" data-f="c" min="50" max="200" value="100"></label>'
+        + '<label>🎨 Color<input type="range" data-f="s" min="0" max="250" value="100"></label><label>✍️ Sharp text<input type="range" data-f="k" min="0" max="100" value="0"></label>'
+        + '<div class="cradb"><button type="button" data-a="enh">✨ Auto enhance</button><button type="button" data-a="adjr">↺ Normal</button><button type="button" data-a="rnd" class="crrnd">⬭ Round corners</button></div></div>'
         + '<div class="crbar"><button type="button" data-a="auto">Auto fit</button><button type="button" data-a="zoom">Zoom in</button><button type="button" data-a="reset">Reset</button><button type="button" data-a="full">Keep full photo</button><button type="button" data-a="ok" class="pri">Crop &amp; use</button></div>';
       document.body.appendChild(o);
       const im = o.querySelector('img'), wrap = o.querySelector('.crwrap'), box = o.querySelector('.crbox');
       im.src = url;
       let r = { x: .05, y: .05, w: .9, h: .9 };
       const MIN = .08;
+      const AJ = { b: 100, c: 100, s: 100, k: 0 };
+      let rnd = localStorage.getItem('medicineShelf.photoRound.v1') !== '0';   /* گول کونے — پہلے سے چالو، انتخاب یاد */
+      const svgId = 'crSharp' + Date.now();
+      o.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="' + svgId + '"><feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 0 0 0 1 0 0 0 0"/></filter></svg>');
+      const kern = a => { const t = a / 100 * 1.6; return [0, -t, 0, -t, 1 + 4 * t, -t, 0, -t, 0]; };
+      const cssF = () => `brightness(${AJ.b}%) contrast(${AJ.c}%) saturate(${AJ.s}%)`;
+      const adjDraw = () => {
+        o.querySelector('#' + svgId + ' feConvolveMatrix').setAttribute('kernelMatrix', kern(AJ.k).join(' '));
+        im.style.filter = cssF() + (AJ.k ? ` url(#${svgId})` : '');
+        wrap.style.borderRadius = rnd ? '9%' : '0'; o.querySelector('.crrnd').classList.toggle('on', rnd);
+        o.querySelectorAll('.cradj input').forEach(i => { i.value = AJ[i.dataset.f]; });
+      };
+      o.querySelectorAll('.cradj input').forEach(i => i.addEventListener('input', () => { AJ[i.dataset.f] = +i.value; adjDraw(); }));
+      ['pointerdown', 'pointermove'].forEach(t => o.querySelector('.cradj').addEventListener(t, ev => ev.stopPropagation()));
       const draw = () => { box.style.left = r.x * 100 + '%'; box.style.top = r.y * 100 + '%'; box.style.width = r.w * 100 + '%'; box.style.height = r.h * 100 + '%'; };
       const clamp = () => { r.w = Math.min(1, Math.max(MIN, r.w)); r.h = Math.min(1, Math.max(MIN, r.h)); r.x = Math.min(1 - r.w, Math.max(0, r.x)); r.y = Math.min(1 - r.h, Math.max(0, r.y)); };
-      draw();
+      draw(); adjDraw();
       const done = v => { _cropCur = null; o.remove(); URL.revokeObjectURL(url); resolve(v); };
       _cropCur = done;
       const out = (full) => new Promise(res => {
         const q = full ? { x: 0, y: 0, w: 1, h: 1 } : r;
         const sw = img.naturalWidth * q.w, sh = img.naturalHeight * q.h, k = Math.min(1, 1800 / Math.max(sw, sh));
         const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
-        c.getContext('2d').drawImage(img, img.naturalWidth * q.x, img.naturalHeight * q.y, sw, sh, 0, 0, c.width, c.height);
-        c.toBlob(b => res(b), 'image/jpeg', .9);
+        const g = c.getContext('2d');
+        if (AJ.b !== 100 || AJ.c !== 100 || AJ.s !== 100) g.filter = cssF();
+        g.drawImage(img, img.naturalWidth * q.x, img.naturalHeight * q.y, sw, sh, 0, 0, c.width, c.height); g.filter = 'none';
+        if (AJ.k) sharpen(g, c.width, c.height, AJ.k / 100 * 1.6);
+        if (!rnd) { c.toBlob(b => res(b), 'image/jpeg', .9); return; }
+        // گول کونے: شفاف کونے (webp، نہ ہو تو png)
+        const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;
+        const g2 = c2.getContext('2d'), rr2 = Math.round(Math.min(c.width, c.height) * .09);
+        g2.beginPath(); g2.roundRect(0, 0, c.width, c.height, rr2); g2.clip(); g2.drawImage(c, 0, 0);
+        c2.toBlob(b => { if (b && b.type === 'image/webp') res(b); else c2.toBlob(b2 => res(b2), 'image/png'); }, 'image/webp', .9);
       });
       const auto = () => {
         const s = Math.min(1, 240 / Math.max(img.naturalWidth, img.naturalHeight)), W = Math.max(8, Math.round(img.naturalWidth * s)), H = Math.max(8, Math.round(img.naturalHeight * s));
@@ -2240,6 +2283,9 @@ function cropImage(file) {
         else if (a === 'auto') auto();
         else if (a === 'zoom') { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = Math.max(MIN, r.w * .85); r.h = Math.max(MIN, r.h * .85); r.x = cx - r.w / 2; r.y = cy - r.h / 2; clamp(); draw(); }
         else if (a === 'reset') { r = { x: .05, y: .05, w: .9, h: .9 }; draw(); }
+        else if (a === 'enh') { Object.assign(AJ, { b: 115, c: 125, s: 120, k: 45 }); adjDraw(); }
+        else if (a === 'adjr') { Object.assign(AJ, { b: 100, c: 100, s: 100, k: 0 }); adjDraw(); }
+        else if (a === 'rnd') { rnd = !rnd; try { localStorage.setItem('medicineShelf.photoRound.v1', rnd ? '1' : '0'); } catch (e) {} adjDraw(); }
         else if (a === 'full') { const b = await out(true); done(b); }
         else if (a === 'ok') { const b = await out(false); done(b); }
       });
@@ -2334,9 +2380,9 @@ function updOk() {
 })();
 $('hq') && renderHome();
 </script>
-<script src="rx.js?v=MR005"></script>
+<script src="rx.js?v=MR006"></script>
 <script src="meddb.js"></script>
 <script src="drive.js"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MR#005" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MR#006" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
 </body>
 </html>
