@@ -478,10 +478,12 @@
     const g = c.getContext('2d'); g.scale(kz, kz);
     const A = 'Arial, Helvetica, "Noori", sans-serif', af = (px, b, fam) => `${b ? 'bold ' : ''}${px}px ${fam ? fam + ', ' : ''}${A}`;
     const hasAr = s => /[؀-ۿ]/.test(s);
+    /* MR#005: صرف چنا ہوا اردو فونٹ ہو تو انگریزی الفاظ کے بیچ چوڑی جگہ (Arial والی فہرست میں Noori آخر میں ہے — اس پر نہیں) */
+    const spc = (txt, font) => /PF_|Noori/.test(String(font).replace(/^(bold\s+)?[\d.]+px\s+/, '').split(',')[0]) ? String(txt).replace(/ /g, '\u2002') : txt;
     const drawMix = (txt, x, y, max, font) => {
       g.font = font; txt = String(txt || '');
       if (hasAr(txt)) { g.direction = 'rtl'; g.textAlign = 'right'; g.fillText(fit(g, txt, max), x + max, y); }
-      else { if (/PF_|Noori/.test(font)) txt = txt.replace(/ /g, '\u2002'); /* MR#003: اردو فونٹ میں انگریزی الفاظ کے بیچ جگہ */ g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(fit(g, txt, max), x, y); }
+      else { txt = spc(txt, font); /* MR#003: اردو فونٹ میں انگریزی الفاظ کے بیچ جگہ */ g.direction = 'ltr'; g.textAlign = 'left'; g.fillText(fit(g, txt, max), x, y); }
       g.direction = 'ltr'; g.textAlign = 'left';
     };
     const pg = g.createLinearGradient(0, 0, 0, LH);
@@ -523,7 +525,7 @@
       g.fillStyle = P.card; rr(g, PAD, y + 6, W - 2 * PAD, RW - 16, P.radius); g.fill(); g.restore();
       cardBorder(g, P, PAD, y + 6, W - 2 * PAD, RW - 16);
       const q = ord ? qtyInfo(m) : null;
-      const ps = Math.min(RW - 46, 300, Math.max(150, W - 2 * PAD - 44 - (q ? 190 : 40) - 300)), px = PAD + 18 + (P.radius > 40 ? 30 : 0), py = y + 6 + (RW - 16 - ps) / 2;
+      const ps = Math.min(RW - 46, 300, Math.max(150, W - 2 * PAD - 44 - (q ? 190 : 40) - 340)), px = PAD + 18 + (P.radius > 40 ? 30 : 0), py = y + 6 + (RW - 16 - ps) / 2;
       g.fillStyle = '#f1f5f9'; rr(g, px, py, ps, ps, 20); g.fill();
       let img = null;
       if (m.photo) {
@@ -538,18 +540,32 @@
       } else { g.font = '80px sans-serif'; g.textAlign = 'center'; g.fillText('💊', px + ps / 2, py + ps / 2 + 4); g.textAlign = 'left'; }
       const cr = 74, cx = W - PAD - 22 - cr, cy = y + 6 + (RW - 16) / 2;
       const tx = px + ps + 26, tw = (q ? cx - cr - 20 : W - PAD - 30) - tx;
-      // MR#004: بڑے کارڈ میں لمبا نام دو سطروں میں (کٹے نہیں)
-      const nm = `${k + 1}. ${m.name}`, nf = af(54, true, P.fName); g.font = nf;
-      let l1 = nm, l2 = '';
-      if (RW >= 280 && g.measureText(nm).width > tw && /\s/.test(nm.trim())) {
-        const ws = nm.split(/\s+/); l1 = ws.shift();
-        while (ws.length && g.measureText(l1 + ' ' + ws[0]).width <= tw) l1 += ' ' + ws.shift();
-        l2 = ws.join(' ');
-      }
-      g.fillStyle = P.ink;
-      if (l2) { drawMix(l1, tx, cy - 62, tw, nf); drawMix(l2, tx, cy + 2, tw, nf); } else drawMix(l1, tx, cy - 30, tw, nf);
+      // MR#005 (مالک کا حکم): نام اور نیچے کی سطر کبھی نہ کٹے — ضرورت ہو تو 2-3 سطریں اور لکھائی خود چھوٹی
+      const wrapFit = (text, max, big, small, maxL, fam) => {
+        const ws = String(text || '').trim().split(/\s+/).filter(Boolean);
+        for (let pass = 0; pass < 2; pass++) for (let fs = big; fs >= (pass ? small : Math.max(small, big - 12)); fs -= 2) {   /* پہلے ایک ہی سطر (تھوڑا چھوٹا کر کے)، پھر کئی سطریں */
+          g.font = af(fs, true, fam); const L = []; let cur = '';
+          for (const w of ws) {
+            const t = cur ? cur + ' ' + w : w;
+            if (!cur || g.measureText(spc(t, g.font)).width <= max) cur = t; else { L.push(cur); cur = w; }
+          }
+          if (cur) L.push(cur);
+          if (L.length <= (pass ? maxL : 1) && L.every(l => g.measureText(spc(l, g.font)).width <= max)) return { fs, L };
+        }
+        // آخری حل: سب سے چھوٹی لکھائی میں حروف کے حساب سے توڑ دیں (پھر بھی کچھ نہ کٹے)
+        g.font = af(small, true, fam); const L = []; let cur = '';
+        for (const ch of String(text || '').trim()) { if (cur && g.measureText(spc(cur + ch, g.font)).width > max) { L.push(cur); cur = ch; } else cur += ch; }
+        if (cur) L.push(cur);
+        return { fs: small, L };
+      };
       const sub = [m.potency, window.formEn(m.form), doseTxt(m.note), q && rxMedDays[m.id] ? rxMedDays[m.id] + ' days' : ''].filter(Boolean).join('  •  ');
-      g.fillStyle = P.muted; drawMix(sub, tx, cy + (l2 ? 62 : 34), tw, af(34, true));
+      const big = RW - 16 >= 260, NM = wrapFit(`${k + 1}. ${m.name}`, tw, 54, 30, big ? 4 : 2, P.fName);
+      const SB = sub ? wrapFit(sub, tw, 34, 22, 2) : { fs: 0, L: [] };
+      const nlh = NM.fs * 1.18, slh = SB.fs * 1.25, blk = NM.L.length * nlh + (SB.L.length ? 8 + SB.L.length * slh : 0);
+      let ly = cy - blk / 2 + nlh / 2;
+      g.fillStyle = P.ink; NM.L.forEach(l => { drawMix(l, tx, ly, tw + 2, af(NM.fs, true, P.fName)); ly += nlh; });
+      ly += 8 - nlh / 2 + slh / 2;
+      g.fillStyle = P.muted; SB.L.forEach(l => { drawMix(l, tx, ly, tw + 2, af(SB.fs, true)); ly += slh; });
       if (q) {
         g.fillStyle = P.ringFill; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
         g.lineWidth = 7; g.strokeStyle = P.ring; g.stroke();
