@@ -1,6 +1,6 @@
 {
-  "name": "میڈیسن شیلف",
-  "short_name": "میڈیسن شیلف",
+  "name": "Medicine Record",
+  "short_name": "Medicine Record",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
