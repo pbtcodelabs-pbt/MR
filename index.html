@@ -944,9 +944,6 @@ main{padding-bottom:78px}
 .htit b{display:block;font-size:19px;line-height:1.15}
 .htit small{font-size:12px;opacity:.9}
 .hmenu{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:22px}
-/* MS#038 (مالک کا حکم): نئی ہوم اسکرین پر بھی پیلا Help Desk */
-.hhd{flex:none;background:none;border:0;padding:0;cursor:pointer}
-.hhd .pbthd-sos{font-size:12px!important}
 .hsb{margin:12px 0 -58px;background:#fff;border-radius:26px;display:flex;align-items:center;gap:8px;padding:8px 12px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
 .hsb input{flex:1;border:0;outline:0;font-size:15px;min-width:0;font-family:Arial,sans-serif;background:transparent}
 .hsb button{border:0;background:none;font-size:20px}
@@ -1120,7 +1117,7 @@ body.home .bnav{display:none}
 <div id="home">
   <div class="hhead">
     <div class="htop"><button class="hmenu" onclick="openBox('menuBox')" aria-label="Menu">☰</button><div class="hlogo">💚</div>
-      <div class="htit"><b>Medicine Record</b><small>Your best health companion</small></div><button class="hhd" onclick="openHelpDesk()" title="PBT Help Desk" aria-label="Help Desk"><span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr"><b style="background:#111;color:#facc15;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">?</b>Help Desk</span></button></div>
+      <div class="htit"><b>Medicine Record</b><small>Your best health companion</small></div></div>
     <div class="hsb"><span>🔍</span><input id="hq" type="search" dir="auto" placeholder="Search patient, doctor, medicine…" autocomplete="off" oninput="homeSearch()"><button onclick="homeMic()" aria-label="Voice search">🎤</button></div>
   </div>
   <div class="hbody">
@@ -1155,12 +1152,12 @@ body.home .bnav{display:none}
   <div class="top">
     <h1><button class="hback" onclick="goBack()" aria-label="Back">←</button>💊 Medicine Record</h1>
     <div class="hdrBtns">
-      <button class="menu-btn" onclick="openHelpDesk()" title="PBT Help Desk"><span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr"><b style="background:#111;color:#facc15;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">?</b>Help Desk</span></button>
+      <button class="menu-btn" onclick="openHelpDesk()" title="PBT Help Desk"><span class="pbthd-sos"></span></button>
       <button class="menu-btn dchip warn" id="driveChip" onclick="openBox('menuBox')" aria-label="Drive"><svg class="dl" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg><span class="lb">Backup</span><span class="bd no">?</span></button>
       <button class="menu-btn" onclick="openBox('menuBox')" aria-label="Menu">☰</button>
     </div>
   </div>
-  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MR#006</span></div>
+  <div class="sub" style="display:flex;justify-content:space-between;align-items:center">Complete record of medicines <span class="badge" id="homeVersionBadge">MR#007</span></div>
   <div class="search">
     <span>🔍</span>
     <input id="q" type="search" dir="auto" placeholder="Type medicine, strength, name, disease or date…" autocomplete="off" oninput="render()">
@@ -1314,7 +1311,7 @@ body.home .bnav{display:none}
     <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this)">
     <input type="file" id="recvFile" accept=".json,application/json" style="display:none" onchange="receiveFile(this)">
     <button id="btnDriveOff" hidden>🔌 Disconnect from Drive</button>
-    <p class="hint" style="text-align:center">Version <span class="num">MR#006</span> — data is stored on this phone only, make a backup from time to time</p>
+    <p class="hint" style="text-align:center">Version <span class="num">MR#007</span> — data is stored on this phone only, make a backup from time to time</p>
   </div>
 </div>
 
@@ -1331,8 +1328,8 @@ body.home .bnav{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = 'MR#006';
-const UPDATE_NOTE = 'Photo editor: Light, Contrast, Color and Sharp text sliders, Auto enhance, and round corners for medicine photos';
+const APP_VERSION = 'MR#007';
+const UPDATE_NOTE = 'PBT HELP is now in the side strip, next to Share and Other Apps, all three the same size. The old separate help buttons are gone';
 const KEY = 'medicineShelf.v1';
 const KEY_BAK = 'medicineShelf.v1.bak';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -2295,7 +2292,7 @@ function cropImage(file) {
 }
 
 // ---------- MS#034: home / navigation ----------
-const WHATS_NEW = ['Age and sex words removed everywhere', 'Prescription list, form and sheets now fit left to right', 'Header buttons and card stripe moved for English layout', 'Names in Urdu still work (auto direction)', 'Singular and plural fixed (1 medicine, 1 prescription)'];
+const WHATS_NEW = [UPDATE_NOTE];
 function navMark() { document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', b.dataset.t === curTab)); }
 function goInner() { document.body.classList.remove('home'); }
 function stopMedia() {
@@ -2380,9 +2377,9 @@ function updOk() {
 })();
 $('hq') && renderHome();
 </script>
-<script src="rx.js?v=MR006"></script>
+<script src="rx.js?v=MR007"></script>
 <script src="meddb.js"></script>
 <script src="drive.js"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MR#006" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="MS" data-ver="MR#007" defer></script> <!-- 🆘 MS0511TH014: PBT Help Desk -->
 </body>
 </html>
